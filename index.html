@@ -234,10 +234,10 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg hidden z-50"></div>
 
-  <!-- Firebase Compat SDK (Firestore + Remote Config) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-remote-config-compat.js"></script>
+  <!-- Firebase Compat SDK v10.13.2 (รองรับ Firestore + Remote Config + setCustomSignals) -->
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-remote-config-compat.js"></script>
 
   <script>
     // =========================================================================
@@ -376,7 +376,7 @@
       }
     }
 
-    function initRealtime() {
+    async function initRealtime() {
       document.getElementById('trip-room-label').textContent = TRIP_ID;
       loadLocal();
       renderAll();
@@ -390,23 +390,33 @@
       try {
         firebase.initializeApp(firebaseConfig);
 
-        // ===== Firebase Remote Config =====
+        // ===== 1. Firebase Remote Config =====
         const remoteConfig = firebase.remoteConfig();
-        remoteConfig.settings.minimumFetchIntervalMillis = 3600000; // ดึงใหม่ทุก 1 ชั่วโมง
+        // The default and recommended production fetch interval is 12 hours (43200000 ms)
+        remoteConfig.settings.minimumFetchIntervalMillis = 3600000;
         remoteConfig.defaultConfig = {
           "welcome_message": "Welcome"
         };
+
+        const customSignals = {
+          city: "Tokyo",
+          preferred_event_category: "sports"
+        };
+        if (typeof remoteConfig.setCustomSignals === "function") {
+          await remoteConfig.setCustomSignals(customSignals);
+        }
+
         remoteConfig.fetchAndActivate()
           .then(() => {
-            const msg = remoteConfig.getValue("welcome_message").asString();
+            const val = remoteConfig.getValue("welcome_message").asString();
             const banner = document.getElementById("welcome-banner");
-            if (banner && msg) banner.textContent = msg;
+            if (banner && val) banner.textContent = val;
           })
           .catch((err) => {
             console.warn("Remote Config fetch failed:", err);
           });
 
-        // ===== Firebase Cloud Firestore (Real-time Sync) =====
+        // ===== 2. Firebase Cloud Firestore (Real-time Sync) =====
         db = firebase.firestore();
         tripRef = db.collection('trips').doc(TRIP_ID);
         useRealtime = true;
