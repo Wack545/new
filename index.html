@@ -67,7 +67,7 @@
 
     <!-- Notice if Firebase not configured -->
     <div id="setup-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3.5 text-xs leading-relaxed">
-      <strong>⚠️ โหมดบันทึกในเครื่อง (ยังไม่ได้ใส่ apiKey / appId ของ Firebase):</strong>
+      <strong>⚠️ โหมดบันทึกในเครื่อง (ยังไม่ได้ใส่ apiKey / appId ของโปรเจกต์ Gsss):</strong>
       หากต้องการให้ข้อมูลซิงก์แบบเรียลไทม์ข้ามเครื่องและดึง <code>welcome_message</code> จาก Remote Config ให้แทนที่ค่า <code>YOUR_API_KEY</code> และ <code>YOUR_APP_ID</code> ในโค้ด <code>index.html</code> ครับ
     </div>
 
@@ -234,21 +234,21 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg hidden z-50"></div>
 
-  <!-- Firebase Compat SDK v10.13.2 (รองรับ Firestore + Remote Config + setCustomSignals) -->
+  <!-- Firebase Compat SDK v10.13.2 (Firestore + Remote Config + setCustomSignals) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-remote-config-compat.js"></script>
 
   <script>
     // =========================================================================
-    // ตั้งค่า Firebase (โปรเจกต์ tast-c7c8f) — เติม apiKey และ appId ของ Web App
+    // ข้อมูลเชื่อมต่อกับ Firebase โปรเจกต์ Gsss (แผน Spark แบบไม่มีค่าใช้จ่าย)
     // =========================================================================
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
-      authDomain: "tast-c7c8f.firebaseapp.com",
-      projectId: "tast-c7c8f",
-      storageBucket: "tast-c7c8f.firebasestorage.app",
-      messagingSenderId: "552363521098",
+      authDomain: "gsss-ffe8c.firebaseapp.com",
+      projectId: "gsss-ffe8c",
+      storageBucket: "gsss-ffe8c.firebasestorage.app",
+      messagingSenderId: "916140476753",
       appId: "YOUR_APP_ID"
     };
 
