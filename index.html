@@ -32,6 +32,8 @@
             🟡 กำลังเชื่อมต่อ...
           </span>
         </div>
+        <!-- ข้อความต้อนรับจาก Firebase Remote Config -->
+        <p id="welcome-banner" class="text-xs text-sky-100 font-medium mt-0.5">Welcome</p>
         <p class="text-[11px] text-sky-100 mt-0.5">
           รหัสทริป: <strong id="trip-room-label" class="underline cursor-pointer" onclick="changeTripRoom()" title="กดเพื่อเปลี่ยนหรือสร้างห้องทริปใหม่">default</strong>
           • <button onclick="copyInviteLink()" class="underline hover:text-white font-medium">คัดลอกลิงก์ชวนเพื่อน</button>
@@ -65,8 +67,8 @@
 
     <!-- Notice if Firebase not configured -->
     <div id="setup-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3.5 text-xs leading-relaxed">
-      <strong>⚠️ โหมดบันทึกในเครื่อง (ยังไม่ได้ใส่ Firebase Config):</strong>
-      หากต้องการให้ข้อมูลซิงก์แบบเรียลไทม์ข้ามเครื่อง ให้ใส่ค่า <code>firebaseConfig</code> ในไฟล์ <code>index.html</code> (ตอนนี้ยังทดลองใช้งานทุกฟีเจอร์ได้ตามปกติครับ)
+      <strong>⚠️ โหมดบันทึกในเครื่อง (ยังไม่ได้ใส่ apiKey / appId ของ Firebase):</strong>
+      หากต้องการให้ข้อมูลซิงก์แบบเรียลไทม์ข้ามเครื่องและดึง <code>welcome_message</code> จาก Remote Config ให้แทนที่ค่า <code>YOUR_API_KEY</code> และ <code>YOUR_APP_ID</code> ในโค้ด <code>index.html</code> ครับ
     </div>
 
     <!-- Quick Overview Bar -->
@@ -232,20 +234,21 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg hidden z-50"></div>
 
-  <!-- Firebase Compat SDK -->
+  <!-- Firebase Compat SDK (Firestore + Remote Config) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-remote-config-compat.js"></script>
 
   <script>
     // =========================================================================
-    // TODO: วางค่า firebaseConfig ของคุณที่นี่ เพื่อเปิดใช้งานซิงก์เรียลไทม์ข้ามเครื่อง
+    // ตั้งค่า Firebase (โปรเจกต์ tast-c7c8f) — เติม apiKey และ appId ของ Web App
     // =========================================================================
     const firebaseConfig = {
       apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
+      authDomain: "tast-c7c8f.firebaseapp.com",
+      projectId: "tast-c7c8f",
+      storageBucket: "tast-c7c8f.firebasestorage.app",
+      messagingSenderId: "552363521098",
       appId: "YOUR_APP_ID"
     };
 
@@ -258,13 +261,14 @@
     let useRealtime = false;
 
     let state = {
-      members: [],    // { id, name, bank, account, qr }
-      expenses: [],   // { id, title, amount, payerId, splitIds, customAmounts?: { [memberId]: number } }
-      paidKeys: {}    // { "fromId->toId:amount": true }
+      members: [],
+      expenses: [],
+      paidKeys: {}
     };
 
     function isFirebaseConfigured() {
-      return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('YOUR_API_KEY') && firebaseConfig.projectId && !firebaseConfig.projectId.includes('YOUR_PROJECT_ID');
+      return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('YOUR_API_KEY') &&
+             firebaseConfig.appId && !firebaseConfig.appId.includes('YOUR_APP_ID');
     }
 
     function setSyncBadge(mode, text) {
@@ -385,6 +389,24 @@
 
       try {
         firebase.initializeApp(firebaseConfig);
+
+        // ===== Firebase Remote Config =====
+        const remoteConfig = firebase.remoteConfig();
+        remoteConfig.settings.minimumFetchIntervalMillis = 3600000; // ดึงใหม่ทุก 1 ชั่วโมง
+        remoteConfig.defaultConfig = {
+          "welcome_message": "Welcome"
+        };
+        remoteConfig.fetchAndActivate()
+          .then(() => {
+            const msg = remoteConfig.getValue("welcome_message").asString();
+            const banner = document.getElementById("welcome-banner");
+            if (banner && msg) banner.textContent = msg;
+          })
+          .catch((err) => {
+            console.warn("Remote Config fetch failed:", err);
+          });
+
+        // ===== Firebase Cloud Firestore (Real-time Sync) =====
         db = firebase.firestore();
         tripRef = db.collection('trips').doc(TRIP_ID);
         useRealtime = true;
@@ -542,9 +564,6 @@
       await persistState(`ลบ "${m.name}" แล้ว`);
     }
 
-    // คำนวณส่วนแบ่งของแต่ละคนใน 1 รายจ่าย:
-    // - คนที่ระบุ customAmounts จะได้ยอดนั้นตรงๆ
-    // - คนที่ติ๊กเลือกแต่ไม่ระบุ customAmounts จะนำยอดที่เหลือมาหารเท่ากันอัตโนมัติ
     function getExpenseShares(exp, validMemberIdsSet) {
       const shares = {};
       const amount = Number(exp.amount) || 0;
@@ -577,7 +596,6 @@
     }
 
     function onCustomAmountInput(memberId, value) {
-      // ถ้าผู้ใช้พิมพ์จำนวนเงิน ให้ติ๊กเลือกชื่อคนนั้นอัตโนมัติ
       const cb = document.querySelector(`input[name="split-member"][value="${memberId}"]`);
       if (cb && value !== '' && Number(value) >= 0) {
         cb.checked = true;
@@ -886,7 +904,6 @@
         `<option value="${m.id}" ${m.id === prevPayer ? 'selected' : ''}>${escapeHTML(m.name)}</option>`
       ).join('');
 
-      // รักษาค่าที่กำลังกรอกค้างไว้กรณีมีอัปเดตเรียลไทม์เข้ามา
       const prevChecked = {};
       const prevCustom = {};
       state.members.forEach(m => {
