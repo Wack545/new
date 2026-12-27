@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>หารค่าทริป & เคลียร์หนี้อัตโนมัติ (Real-time)</title>
+  <title>หารค่าทริป & เคลียร์หนี้อัตโนมัติ (Fast & Real-time)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -13,7 +13,7 @@
       min-height: 100vh;
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
     }
   </style>
@@ -28,11 +28,10 @@
           <h1 class="text-lg sm:text-xl font-bold flex items-center gap-1.5">
             <span>🧳</span> หารค่าทริป & เคลียร์หนี้
           </h1>
-          <span id="sync-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/90 text-slate-900 font-semibold">
+          <span id="sync-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 font-semibold">
             🟡 กำลังเชื่อมต่อ...
           </span>
         </div>
-        <!-- ข้อความต้อนรับจาก Firebase Remote Config -->
         <p id="welcome-banner" class="text-xs text-sky-100 font-medium mt-0.5">Welcome</p>
         <p class="text-[11px] text-sky-100 mt-0.5">
           รหัสทริป: <strong id="trip-room-label" class="underline cursor-pointer" onclick="changeTripRoom()" title="กดเพื่อเปลี่ยนหรือสร้างห้องทริปใหม่">default</strong>
@@ -65,10 +64,9 @@
 
   <main class="max-w-3xl mx-auto px-4 mt-4 space-y-4">
 
-    <!-- Notice if Firebase connection fails -->
     <div id="setup-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3.5 text-xs leading-relaxed">
       <strong>⚠️ โหมดบันทึกในเครื่อง:</strong>
-      เชื่อมต่อ Firebase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตหรือเปิดใช้งาน <strong>Firestore Database (Start in test mode)</strong> ในโปรเจกต์ <code>gsss-ffe8c</code> ครับ
+      เชื่อมต่อ Firebase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตหรือตรวจสอบว่าเปิดใช้งาน <strong>Firestore Database (Start in test mode)</strong> ในโปรเจกต์ <code>gsss-ffe8c</code> แล้ว
     </div>
 
     <!-- Quick Overview Bar -->
@@ -126,7 +124,7 @@
             <label class="block text-xs font-medium text-slate-600 mb-1">แนบรูป QR Code รับเงิน (ถ้ามี)</label>
             <input id="member-qr" type="file" accept="image/*"
               class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-sky-700 hover:file:bg-sky-200 cursor-pointer" />
-            <p class="text-[11px] text-slate-400 mt-1">* ระบบย่อขนาดรูปอัตโนมัติเพื่อให้ซิงก์ข้ามเครื่องได้รวดเร็วและเสถียร</p>
+            <p class="text-[11px] text-slate-400 mt-1">* บีบอัดอัตโนมัติ (แยกเก็บรายคน ไม่ทำให้หน้าอื่นช้า)</p>
           </div>
           <button id="btn-add-member" type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-medium py-2.5 rounded-xl text-sm transition shadow-sm">
             บันทึกสมาชิก
@@ -234,7 +232,7 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg hidden z-50"></div>
 
-  <!-- Firebase Compat SDK v10.13.2 (Firestore + Remote Config + Analytics) -->
+  <!-- Firebase Compat SDK v10.13.2 -->
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-remote-config-compat.js"></script>
@@ -242,7 +240,7 @@
 
   <script>
     // =========================================================================
-    // ข้อมูลเชื่อมต่อกับ Firebase โปรเจกต์ Gsss (แผน Spark แบบไม่มีค่าใช้จ่าย)
+    // Firebase โปรเจกต์ Gsss (gsss-ffe8c)
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyD1HLdkuhkrpRbcu6afBBtU_SOk54nBfHE",
@@ -256,10 +254,12 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const TRIP_ID = (urlParams.get('trip') || 'default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'default';
-    const LOCAL_KEY = `trip_splitter_v2_${TRIP_ID}`;
+    const LOCAL_KEY = `trip_splitter_v3_${TRIP_ID}`;
 
     let db = null;
-    let tripRef = null;
+    let membersCol = null;
+    let expensesCol = null;
+    let paidCol = null;
     let useRealtime = false;
 
     let state = {
@@ -267,11 +267,6 @@
       expenses: [],
       paidKeys: {}
     };
-
-    function isFirebaseConfigured() {
-      return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('YOUR_API_KEY') &&
-             firebaseConfig.appId && !firebaseConfig.appId.includes('YOUR_APP_ID');
-    }
 
     function setSyncBadge(mode, text) {
       const badge = document.getElementById('sync-badge');
@@ -303,14 +298,12 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2000);
     }
 
     function copyText(text, successMsg = 'คัดลอกเรียบร้อย!') {
       if (!text) return;
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(successMsg);
-      }).catch(() => {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
         prompt('คัดลอกข้อความนี้ได้เลย:', text);
       });
     }
@@ -318,17 +311,23 @@
     function copyInviteLink() {
       const url = new URL(window.location.href);
       url.searchParams.set('trip', TRIP_ID);
-      copyText(url.toString(), 'คัดลอกลิงก์ชวนเพื่อนแล้ว! ส่งเข้า LINE ได้เลย');
+      copyText(url.toString(), 'คัดลอกลิงก์ชวนเพื่อนแล้ว!');
     }
 
     function changeTripRoom() {
-      const newRoom = prompt('ตั้งชื่อ/รหัสห้องทริปใหม่ (ใช้ภาษาอังกฤษหรือตัวเลข เช่น phuket2026):', TRIP_ID);
+      const newRoom = prompt('ตั้งชื่อ/รหัสห้องทริปใหม่ (ภาษาอังกฤษหรือตัวเลข):', TRIP_ID);
       if (!newRoom) return;
       const clean = newRoom.trim().replace(/[^a-zA-Z0-9_-]/g, '');
       if (!clean) return;
       const url = new URL(window.location.href);
       url.searchParams.set('trip', clean);
       window.location.href = url.toString();
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function loadLocal() {
@@ -340,42 +339,7 @@
           state.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
           state.paidKeys = parsed.paidKeys && typeof parsed.paidKeys === 'object' ? parsed.paidKeys : {};
         }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    function saveLocal() {
-      try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('localStorage full:', e);
-      }
-    }
-
-    async function persistState(toastMsg) {
-      saveLocal();
-      renderAll();
-
-      if (useRealtime && tripRef) {
-        setSyncBadge('syncing', '🔵 กำลังบันทึก...');
-        try {
-          await tripRef.set({
-            members: state.members,
-            expenses: state.expenses,
-            paidKeys: state.paidKeys,
-            updatedAt: Date.now()
-          }, { merge: false });
-          setSyncBadge('live', '🟢 เรียลไทม์');
-          if (toastMsg) showToast(toastMsg);
-        } catch (err) {
-          console.error('Firestore write error:', err);
-          setSyncBadge('offline', '🟡 บันทึกในเครื่อง (รอเน็ต)');
-          showToast('ซิงก์คลาวด์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตหรือเปิด Firestore Database');
-        }
-      } else {
-        if (toastMsg) showToast(toastMsg);
-      }
+      } catch (e) {}
     }
 
     async function initRealtime() {
@@ -383,71 +347,83 @@
       loadLocal();
       renderAll();
 
-      if (!isFirebaseConfigured()) {
-        document.getElementById('setup-banner').classList.remove('hidden');
-        setSyncBadge('offline', '🟡 โหมดในเครื่อง');
-        return;
-      }
-
       try {
         firebase.initializeApp(firebaseConfig);
 
-        // ===== Analytics =====
+        // Analytics (ไม่บล็อกการทำงาน)
         if (typeof firebase.analytics === 'function') {
-          try { firebase.analytics(); } catch (e) { console.warn('Analytics skipped:', e); }
+          try { firebase.analytics(); } catch (e) {}
         }
 
-        // ===== 1. Firebase Remote Config =====
+        // Firestore + Offline Persistence (ทำงานได้เร็วและไม่ล่มแม้เน็ตหลุด)
+        db = firebase.firestore();
+        try {
+          await db.enablePersistence({ synchronizeTabs: true });
+        } catch (err) {
+          console.warn('Persistence warning:', err.code);
+        }
+
+        const tripDoc = db.collection('trips').doc(TRIP_ID);
+        membersCol = tripDoc.collection('members');
+        expensesCol = tripDoc.collection('expenses');
+        paidCol = tripDoc.collection('paid');
+        useRealtime = true;
+
+        // ฟังการเปลี่ยนแปลงแยกตาม Subcollection (เร็วและไม่ทับกัน)
+        membersCol.orderBy('createdAt', 'asc').onSnapshot((snap) => {
+          state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          saveLocal();
+          setSyncBadge('live', '🟢 เรียลไทม์');
+          document.getElementById('setup-banner').classList.add('hidden');
+          updateStats();
+          renderMembers();
+          renderExpenseForm();
+          renderExpenses();
+          renderSummary();
+        }, handleSnapshotError);
+
+        expensesCol.orderBy('createdAt', 'asc').onSnapshot((snap) => {
+          state.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          saveLocal();
+          setSyncBadge('live', '🟢 เรียลไทม์');
+          updateStats();
+          renderExpenses();
+          renderSummary();
+        }, handleSnapshotError);
+
+        paidCol.onSnapshot((snap) => {
+          const map = {};
+          snap.docs.forEach(d => {
+            if (d.data()?.paid) map[d.id] = true;
+          });
+          state.paidKeys = map;
+          saveLocal();
+          renderSummary();
+        }, handleSnapshotError);
+
+        // Remote Config (โหลดแบบ Async ไม่ทำให้หน้าเว็บหน่วง)
         const remoteConfig = firebase.remoteConfig();
-        // The default and recommended production fetch interval is 12 hours (43200000 ms)
         remoteConfig.settings.minimumFetchIntervalMillis = 3600000;
-        remoteConfig.defaultConfig = {
-          "welcome_message": "Welcome"
-        };
-
-        const customSignals = {
-          city: "Tokyo",
-          preferred_event_category: "sports"
-        };
-        if (typeof remoteConfig.setCustomSignals === "function") {
-          await remoteConfig.setCustomSignals(customSignals);
-        }
-
+        remoteConfig.defaultConfig = { "welcome_message": "Welcome" };
         remoteConfig.fetchAndActivate()
           .then(() => {
             const val = remoteConfig.getValue("welcome_message").asString();
             const banner = document.getElementById("welcome-banner");
             if (banner && val) banner.textContent = val;
           })
-          .catch((err) => {
-            console.warn("Remote Config fetch failed:", err);
-          });
+          .catch(() => {});
 
-        // ===== 2. Firebase Cloud Firestore (Real-time Sync) =====
-        db = firebase.firestore();
-        tripRef = db.collection('trips').doc(TRIP_ID);
-        useRealtime = true;
-
-        tripRef.onSnapshot((doc) => {
-          setSyncBadge('live', '🟢 เรียลไทม์');
-          document.getElementById('setup-banner').classList.add('hidden');
-          if (doc.exists) {
-            const data = doc.data() || {};
-            state.members = Array.isArray(data.members) ? data.members : [];
-            state.expenses = Array.isArray(data.expenses) ? data.expenses : [];
-            state.paidKeys = data.paidKeys && typeof data.paidKeys === 'object' ? data.paidKeys : {};
-            saveLocal();
-            renderAll();
-          }
-        }, (err) => {
-          console.error('onSnapshot error:', err);
-          setSyncBadge('offline', '🟡 ออฟไลน์');
-        });
       } catch (err) {
         console.error('Firebase init error:', err);
         document.getElementById('setup-banner').classList.remove('hidden');
         setSyncBadge('offline', '🟡 โหมดในเครื่อง');
       }
+    }
+
+    function handleSnapshotError(err) {
+      console.error('Snapshot error:', err);
+      setSyncBadge('offline', '🟡 ออฟไลน์ / ตรวจสิทธิ์');
+      document.getElementById('setup-banner').classList.remove('hidden');
     }
 
     function switchTab(tab) {
@@ -460,10 +436,10 @@
           btn.className = 'tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500';
         }
       });
-      renderAll();
     }
 
-    function compressImage(file, maxSize = 450, quality = 0.7) {
+    // บีบอัดรูปให้เล็กที่สุดเพื่ออัปโหลดและซิงก์เร็วมาก
+    function compressImage(file, maxSize = 320, quality = 0.6) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -496,9 +472,9 @@
       });
     }
 
+    // ===== MEMBERS (บันทึกเฉพาะคนนั้น เร็วทันที) =====
     async function addMember(e) {
       e.preventDefault();
-      const btn = document.getElementById('btn-add-member');
       const nameInput = document.getElementById('member-name');
       const bankInput = document.getElementById('member-bank');
       const accountInput = document.getElementById('member-account');
@@ -509,33 +485,33 @@
       const account = accountInput.value.trim();
       if (!name) return;
 
-      btn.disabled = true;
-      btn.textContent = 'กำลังบันทึก...';
-
       let qrData = '';
       if (qrInput.files && qrInput.files[0]) {
-        try {
-          qrData = await compressImage(qrInput.files[0]);
-        } catch {
-          showToast('ไม่สามารถอ่านไฟล์รูปภาพได้');
-        }
+        try { qrData = await compressImage(qrInput.files[0]); } catch { showToast('อ่านไฟล์รูปไม่สำเร็จ'); }
       }
 
-      state.members.push({
-        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name,
-        bank,
-        account,
-        qr: qrData
-      });
+      const id = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const docData = { name, bank, account, qr: qrData, createdAt: Date.now() };
+
+      // Optimistic UI: ล้างฟอร์มและแสดงผลทันทีไม่ต้องรอเซิร์ฟเวอร์
       nameInput.value = '';
       bankInput.value = '';
       accountInput.value = '';
       qrInput.value = '';
-      await persistState(`เพิ่ม "${name}" แล้ว`);
+      showToast(`เพิ่ม "${name}" แล้ว`);
 
-      btn.disabled = false;
-      btn.textContent = 'บันทึกสมาชิก';
+      if (useRealtime && membersCol) {
+        setSyncBadge('syncing', '🔵 บันทึก...');
+        membersCol.doc(id).set(docData).then(() => {
+          setSyncBadge('live', '🟢 เรียลไทม์');
+        }).catch(() => {
+          setSyncBadge('offline', '🟡 รอเน็ต');
+        });
+      } else {
+        state.members.push({ id, ...docData });
+        saveLocal();
+        renderAll();
+      }
     }
 
     async function editMemberAccount(memberId) {
@@ -545,18 +521,31 @@
       if (newBank === null) return;
       const newAccount = prompt(`เลขบัญชี / เบอร์พร้อมเพย์ ของ ${m.name}:`, m.account || '');
       if (newAccount === null) return;
-      m.bank = newBank.trim();
-      m.account = newAccount.trim();
-      await persistState(`อัปเดตเลขบัญชีของ "${m.name}" แล้ว`);
+
+      showToast(`อัปเดตบัญชีของ "${m.name}" แล้ว`);
+      if (useRealtime && membersCol) {
+        membersCol.doc(memberId).update({ bank: newBank.trim(), account: newAccount.trim() });
+      } else {
+        m.bank = newBank.trim();
+        m.account = newAccount.trim();
+        saveLocal();
+        renderAll();
+      }
     }
 
     async function updateMemberQr(memberId, input) {
       if (!input.files || !input.files[0]) return;
-      const member = state.members.find(m => m.id === memberId);
-      if (!member) return;
       try {
-        member.qr = await compressImage(input.files[0]);
-        await persistState(`อัปเดต QR ของ "${member.name}" แล้ว`);
+        const qr = await compressImage(input.files[0]);
+        showToast('อัปเดต QR แล้ว');
+        if (useRealtime && membersCol) {
+          membersCol.doc(memberId).update({ qr });
+        } else {
+          const m = state.members.find(x => x.id === memberId);
+          if (m) m.qr = qr;
+          saveLocal();
+          renderAll();
+        }
       } catch {
         showToast('อัปโหลดรูปไม่สำเร็จ');
       }
@@ -564,24 +553,19 @@
 
     async function deleteMember(id) {
       const m = state.members.find(x => x.id === id);
-      if (!m) return;
-      if (!confirm(`ต้องการลบ "${m.name}" ใช่ไหม? (รายจ่ายที่เกี่ยวข้องจะถูกปรับออก)`)) return;
-      state.members = state.members.filter(x => x.id !== id);
-      state.expenses = state.expenses
-        .filter(exp => exp.payerId !== id)
-        .map(exp => {
-          const nextCustom = { ...(exp.customAmounts || {}) };
-          delete nextCustom[id];
-          return {
-            ...exp,
-            splitIds: (exp.splitIds || []).filter(sid => sid !== id),
-            customAmounts: nextCustom
-          };
-        })
-        .filter(exp => exp.splitIds.length > 0);
-      await persistState(`ลบ "${m.name}" แล้ว`);
+      if (!m || !confirm(`ต้องการลบ "${m.name}" ใช่ไหม?`)) return;
+
+      if (useRealtime && membersCol) {
+        membersCol.doc(id).delete();
+      } else {
+        state.members = state.members.filter(x => x.id !== id);
+        saveLocal();
+        renderAll();
+      }
+      showToast(`ลบ "${m.name}" แล้ว`);
     }
 
+    // ===== EXPENSES (ส่งแค่ข้อความรายจ่ายไม่ส่งรูป QR — เร็วระดับมิลลิวินาที) =====
     function getExpenseShares(exp, validMemberIdsSet) {
       const shares = {};
       const amount = Number(exp.amount) || 0;
@@ -605,19 +589,14 @@
       if (autoIds.length > 0) {
         const remaining = Math.max(0, amount - customSum);
         const perAuto = remaining / autoIds.length;
-        autoIds.forEach(id => {
-          shares[id] = perAuto;
-        });
+        autoIds.forEach(id => { shares[id] = perAuto; });
       }
-
       return shares;
     }
 
     function onCustomAmountInput(memberId, value) {
       const cb = document.querySelector(`input[name="split-member"][value="${memberId}"]`);
-      if (cb && value !== '' && Number(value) >= 0) {
-        cb.checked = true;
-      }
+      if (cb && value !== '' && Number(value) >= 0) cb.checked = true;
       updateSplitPreview();
     }
 
@@ -632,10 +611,7 @@
         return;
       }
 
-      let customSum = 0;
-      let customCount = 0;
-      let autoCount = 0;
-
+      let customSum = 0, customCount = 0, autoCount = 0;
       checkedBoxes.forEach(cb => {
         const inp = document.querySelector(`input[name="custom-amount-${cb.value}"]`);
         const raw = inp ? inp.value.trim() : '';
@@ -677,14 +653,13 @@
       updateSplitPreview();
     }
 
-    async function addExpense(e) {
+    function addExpense(e) {
       e.preventDefault();
       if (state.members.length === 0) {
-        alert('กรุณาเพิ่มสมาชิกก่อนในแท็บที่ 1 ครับ');
+        alert('กรุณาเพิ่มสมาชิกก่อนในแท็บที่ 1');
         switchTab('members');
         return;
       }
-      const btn = document.getElementById('btn-add-expense');
       const title = document.getElementById('exp-title').value.trim();
       const amount = parseFloat(document.getElementById('exp-amount').value);
       const payerId = document.getElementById('exp-payer').value;
@@ -697,49 +672,53 @@
       }
 
       const customAmounts = {};
-      let customSum = 0;
-      let autoCount = 0;
+      let customSum = 0, autoCount = 0;
       splitIds.forEach(id => {
         const inp = document.querySelector(`input[name="custom-amount-${id}"]`);
         const raw = inp ? inp.value.trim() : '';
         if (raw !== '' && !isNaN(Number(raw)) && Number(raw) >= 0) {
-          const val = Number(raw);
-          customAmounts[id] = val;
-          customSum += val;
+          customAmounts[id] = Number(raw);
+          customSum += Number(raw);
         } else {
           autoCount++;
         }
       });
 
       if (autoCount > 0 && customSum > amount + 0.01) {
-        alert(`ยอดที่ระบุเองรวมกัน (${fmt(customSum)} ฿) เกินยอดบิลทั้งหมด (${fmt(amount)} ฿) กรุณาตรวจสอบครับ`);
+        alert(`ยอดที่ระบุเองรวม (${fmt(customSum)} ฿) เกินยอดบิลทั้งหมด (${fmt(amount)} ฿)`);
         return;
       }
 
-      if (autoCount === 0 && Math.abs(customSum - amount) > 0.01) {
-        if (!confirm(`ยอดที่ระบุเองรวมกันได้ ${fmt(customSum)} ฿ แต่ยอดบิลคือ ${fmt(amount)} ฿\nต้องการบันทึกต่อไปไหม?`)) return;
-      }
+      const id = 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const docData = { title, amount, payerId, splitIds, customAmounts, createdAt: Date.now() };
 
-      btn.disabled = true;
-      state.expenses.push({
-        id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        title,
-        amount,
-        payerId,
-        splitIds,
-        customAmounts
-      });
-
+      // Optimistic UI: ล้างช่องทันที
       document.getElementById('exp-title').value = '';
       document.getElementById('exp-amount').value = '';
       clearCustomSplitInputs();
-      await persistState(`เพิ่มรายการ "${title}" แล้ว`);
-      btn.disabled = false;
+      showToast(`บันทึก "${title}" แล้ว`);
+
+      if (useRealtime && expensesCol) {
+        setSyncBadge('syncing', '🔵 บันทึก...');
+        expensesCol.doc(id).set(docData).then(() => {
+          setSyncBadge('live', '🟢 เรียลไทม์');
+        }).catch(() => setSyncBadge('offline', '🟡 รอเน็ต'));
+      } else {
+        state.expenses.push({ id, ...docData });
+        saveLocal();
+        renderAll();
+      }
     }
 
-    async function deleteExpense(id) {
-      state.expenses = state.expenses.filter(x => x.id !== id);
-      await persistState('ลบรายการแล้ว');
+    function deleteExpense(id) {
+      if (useRealtime && expensesCol) {
+        expensesCol.doc(id).delete();
+      } else {
+        state.expenses = state.expenses.filter(x => x.id !== id);
+        saveLocal();
+        renderAll();
+      }
+      showToast('ลบรายการแล้ว');
     }
 
     function toggleSelectAllSplit() {
@@ -749,41 +728,48 @@
       updateSplitPreview();
     }
 
+    function makePaidDocId(key) {
+      return key.replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    function togglePaidStatus(key) {
+      const isPaid = !state.paidKeys[makePaidDocId(key)];
+      if (useRealtime && paidCol) {
+        const docId = makePaidDocId(key);
+        if (isPaid) {
+          paidCol.doc(docId).set({ paid: true, updatedAt: Date.now() });
+        } else {
+          paidCol.doc(docId).delete();
+        }
+      } else {
+        const docId = makePaidDocId(key);
+        if (isPaid) state.paidKeys[docId] = true;
+        else delete state.paidKeys[docId];
+        saveLocal();
+        renderSummary();
+      }
+    }
+
     function calculateSettlements() {
-      const paid = {};
-      const owed = {};
-      const net = {};
+      const paid = {}, owed = {}, net = {};
       const validIds = new Set(state.members.map(m => m.id));
 
-      state.members.forEach(m => {
-        paid[m.id] = 0;
-        owed[m.id] = 0;
-        net[m.id] = 0;
-      });
+      state.members.forEach(m => { paid[m.id] = 0; owed[m.id] = 0; net[m.id] = 0; });
 
       state.expenses.forEach(exp => {
-        if (paid[exp.payerId] !== undefined) {
-          paid[exp.payerId] += Number(exp.amount) || 0;
-        }
+        if (paid[exp.payerId] !== undefined) paid[exp.payerId] += Number(exp.amount) || 0;
         const shares = getExpenseShares(exp, validIds);
         Object.entries(shares).forEach(([id, val]) => {
-          if (owed[id] !== undefined) {
-            owed[id] += val;
-          }
+          if (owed[id] !== undefined) owed[id] += val;
         });
       });
 
-      const debtors = [];
-      const creditors = [];
-
+      const debtors = [], creditors = [];
       state.members.forEach(m => {
         const balance = paid[m.id] - owed[m.id];
         net[m.id] = balance;
-        if (balance < -0.01) {
-          debtors.push({ id: m.id, name: m.name, amount: -balance });
-        } else if (balance > 0.01) {
-          creditors.push({ id: m.id, name: m.name, amount: balance });
-        }
+        if (balance < -0.01) debtors.push({ id: m.id, name: m.name, amount: -balance });
+        else if (balance > 0.01) creditors.push({ id: m.id, name: m.name, amount: balance });
       });
 
       debtors.sort((a, b) => b.amount - a.amount);
@@ -792,15 +778,12 @@
       const transfers = [];
       let i = 0, j = 0;
       while (i < debtors.length && j < creditors.length) {
-        const d = debtors[i];
-        const c = creditors[j];
+        const d = debtors[i], c = creditors[j];
         const amt = Math.min(d.amount, c.amount);
         if (amt > 0.01) {
           transfers.push({
-            fromId: d.id,
-            fromName: d.name,
-            toId: c.id,
-            toName: c.name,
+            fromId: d.id, fromName: d.name,
+            toId: c.id, toName: c.name,
             amount: Math.round(amt * 100) / 100
           });
         }
@@ -809,17 +792,7 @@
         if (d.amount < 0.01) i++;
         if (c.amount < 0.01) j++;
       }
-
       return { paid, owed, net, transfers };
-    }
-
-    async function togglePaidStatus(key) {
-      if (state.paidKeys[key]) {
-        delete state.paidKeys[key];
-      } else {
-        state.paidKeys[key] = true;
-      }
-      await persistState();
     }
 
     function openQrModal(memberId, amountText = '') {
@@ -857,16 +830,25 @@
         text += `\nรายการโอนเงิน (หักลบแล้ว):\n`;
         transfers.forEach((t, idx) => {
           const receiver = memberMap[t.toId];
-          const key = `${t.fromId}->${t.toId}:${t.amount.toFixed(2)}`;
+          const key = makePaidDocId(`${t.fromId}_${t.toId}_${t.amount.toFixed(2)}`);
           const done = state.paidKeys[key] ? ' [โอนแล้ว ✅]' : '';
-          let accInfo = '';
-          if (receiver && (receiver.bank || receiver.account)) {
-            accInfo = `\n   ↳ ${receiver.bank || 'บัญชี'}: ${receiver.account || '-'}`;
-          }
+          let accInfo = (receiver && (receiver.bank || receiver.account))
+            ? `\n   ↳ ${receiver.bank || 'บัญชี'}: ${receiver.account || '-'}`
+            : '';
           text += `${idx + 1}. ${t.fromName} ➔ ${t.toName}: ${fmt(t.amount)} บาท${done}${accInfo}\n`;
         });
       }
-      copyText(text, 'คัดลอกข้อความสรุปเรียบร้อย!');
+      copyText(text, 'คัดลอกข้อความสรุปแล้ว!');
+    }
+
+    function updateStats() {
+      const total = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const { transfers } = calculateSettlements();
+      document.getElementById('count-members').textContent = state.members.length;
+      document.getElementById('count-expenses').textContent = state.expenses.length;
+      document.getElementById('stat-total').textContent = `${fmt(total)} ฿`;
+      document.getElementById('stat-members').textContent = `${state.members.length} คน`;
+      document.getElementById('stat-transfers').textContent = `${transfers.length} รายการ`;
     }
 
     function renderMembers() {
@@ -879,18 +861,14 @@
         <div class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white">
           <div class="w-16 h-16 shrink-0 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden">
             ${m.qr
-              ? `<img src="${m.qr}" onclick="openQrModal('${m.id}')" class="w-full h-full object-cover cursor-pointer hover:opacity-85 transition" title="กดเพื่อขยายดู QR" />`
-              : `<span class="text-[10px] text-slate-400 text-center px-1">ไม่มี QR</span>`
-            }
+              ? `<img src="${m.qr}" onclick="openQrModal('${m.id}')" class="w-full h-full object-cover cursor-pointer hover:opacity-85 transition" />`
+              : `<span class="text-[10px] text-slate-400 text-center px-1">ไม่มี QR</span>`}
           </div>
           <div class="flex-1 min-w-0">
             <div class="font-semibold text-sm text-slate-800 truncate">${escapeHTML(m.name)}</div>
             ${(m.bank || m.account)
-              ? `<div class="text-[11px] text-slate-600 mt-0.5 truncate">
-                  ${escapeHTML(m.bank || 'บัญชี')}: <span class="font-medium text-slate-800">${escapeHTML(m.account || '-')}</span>
-                 </div>`
-              : `<div class="text-[11px] text-slate-400 mt-0.5">ยังไม่ได้ระบุเลขบัญชี</div>`
-            }
+              ? `<div class="text-[11px] text-slate-600 mt-0.5 truncate">${escapeHTML(m.bank || 'บัญชี')}: <span class="font-medium text-slate-800">${escapeHTML(m.account || '-')}</span></div>`
+              : `<div class="text-[11px] text-slate-400 mt-0.5">ยังไม่ได้ระบุเลขบัญชี</div>`}
             <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1.5">
               <button onclick="editMemberAccount('${m.id}')" class="text-[11px] text-emerald-600 hover:underline font-medium">
                 ${(m.bank || m.account) ? 'แก้ไขเลขบัญชี' : '+ เพิ่มเลขบัญชี'}
@@ -901,7 +879,7 @@
               </label>
             </div>
           </div>
-          <button onclick="deleteMember('${m.id}')" class="text-slate-400 hover:text-rose-500 p-1 text-sm" title="ลบสมาชิก">🗑️</button>
+          <button onclick="deleteMember('${m.id}')" class="text-slate-400 hover:text-rose-500 p-1 text-sm">🗑️</button>
         </div>
       `).join('');
     }
@@ -922,8 +900,7 @@
         `<option value="${m.id}" ${m.id === prevPayer ? 'selected' : ''}>${escapeHTML(m.name)}</option>`
       ).join('');
 
-      const prevChecked = {};
-      const prevCustom = {};
+      const prevChecked = {}, prevCustom = {};
       state.members.forEach(m => {
         const cb = document.querySelector(`input[name="split-member"][value="${m.id}"]`);
         const inp = document.querySelector(`input[name="custom-amount-${m.id}"]`);
@@ -940,8 +917,7 @@
           </label>
           <div class="flex items-center gap-1.5 shrink-0">
             <input type="number" step="0.01" min="0" name="custom-amount-${m.id}" value="${escapeHTML(prevCustom[m.id])}"
-              oninput="onCustomAmountInput('${m.id}', this.value)"
-              placeholder="หารอัตโนมัติ"
+              oninput="onCustomAmountInput('${m.id}', this.value)" placeholder="หารอัตโนมัติ"
               class="custom-amount-input w-28 sm:w-32 px-2.5 py-1.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-xs text-right" />
             <span class="text-xs text-slate-400">฿</span>
           </div>
@@ -965,7 +941,6 @@
         const hasCustom = exp.customAmounts && Object.keys(exp.customAmounts).length > 0;
         const shares = getExpenseShares(exp, validIds);
         const splitIds = Object.keys(shares);
-
         const detailLine = hasCustom
           ? splitIds.map(id => `${escapeHTML(memberMap[id] || '?')} ${fmt(shares[id])}`).join(' • ')
           : `หาร ${splitIds.length} คน (คนละ ${fmt((Number(exp.amount) || 0) / Math.max(splitIds.length, 1))} ฿) • ${splitIds.map(id => escapeHTML(memberMap[id] || '?')).join(', ')}`;
@@ -977,14 +952,12 @@
                 <span class="font-semibold text-sm text-slate-800">${escapeHTML(exp.title)}</span>
                 ${hasCustom ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">ระบุยอดแยก</span>` : ''}
               </div>
-              <div class="text-xs text-slate-500 mt-0.5">
-                <span class="text-sky-700 font-medium">${escapeHTML(payerName)}</span> ออกไปก่อน
-              </div>
+              <div class="text-xs text-slate-500 mt-0.5"><span class="text-sky-700 font-medium">${escapeHTML(payerName)}</span> ออกไปก่อน</div>
               <div class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">${detailLine}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="font-bold text-sm text-slate-800">${fmt(exp.amount)} ฿</span>
-              <button onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-500 p-1 text-sm" title="ลบรายการ">🗑️</button>
+              <button onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-500 p-1 text-sm">🗑️</button>
             </div>
           </div>
         `;
@@ -1001,16 +974,12 @@
       } else {
         balList.innerHTML = state.members.map(m => {
           const b = net[m.id] || 0;
-          const badgeClass = b > 0.01
-            ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
-            : b < -0.01
-              ? 'text-rose-700 bg-rose-50 border-rose-200'
-              : 'text-slate-600 bg-slate-50 border-slate-200';
-          const statusText = b > 0.01
-            ? `ได้คืน +${fmt(b)} ฿`
-            : b < -0.01
-              ? `ต้องจ่าย -${fmt(Math.abs(b))} ฿`
-              : `พอดี 0.00 ฿`;
+          const badgeClass = b > 0.01 ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+            : b < -0.01 ? 'text-rose-700 bg-rose-50 border-rose-200'
+            : 'text-slate-600 bg-slate-50 border-slate-200';
+          const statusText = b > 0.01 ? `ได้คืน +${fmt(b)} ฿`
+            : b < -0.01 ? `ต้องจ่าย -${fmt(Math.abs(b))} ฿`
+            : `พอดี 0.00 ฿`;
           return `
             <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50/70">
               <div>
@@ -1029,8 +998,8 @@
       } else {
         setList.innerHTML = transfers.map(t => {
           const receiver = memberMap[t.toId];
-          const key = `${t.fromId}->${t.toId}:${t.amount.toFixed(2)}`;
-          const isPaid = !!state.paidKeys[key];
+          const rawKey = `${t.fromId}_${t.toId}_${t.amount.toFixed(2)}`;
+          const isPaid = !!state.paidKeys[makePaidDocId(rawKey)];
           const hasAccount = receiver && (receiver.bank || receiver.account);
           return `
             <div class="p-4 rounded-2xl border transition ${isPaid ? 'bg-emerald-50/60 border-emerald-200 opacity-80' : 'bg-white border-sky-200 shadow-sm'}">
@@ -1042,38 +1011,23 @@
                     <span class="font-bold text-emerald-700 text-base">${escapeHTML(t.toName)}</span>
                   </div>
                   <div class="text-2xl font-bold text-sky-700 mt-1">${fmt(t.amount)} <span class="text-sm font-normal text-slate-500">บาท</span></div>
-
                   ${hasAccount ? `
                     <div class="mt-2 inline-flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
                       <span class="text-slate-500">${escapeHTML(receiver.bank || 'บัญชี')}:</span>
                       <span class="font-semibold text-slate-800 tracking-wide">${escapeHTML(receiver.account || '-')}</span>
-                      ${receiver.account ? `
-                        <button onclick="copyText('${escapeHTML(receiver.account)}', 'คัดลอกเลขบัญชี ${escapeHTML(t.toName)} แล้ว!')"
-                          class="text-[11px] bg-sky-100 hover:bg-sky-200 text-sky-700 px-2 py-0.5 rounded-md font-medium transition">
-                          คัดลอก
-                        </button>
-                      ` : ''}
-                    </div>
-                  ` : ''}
-
+                      ${receiver.account ? `<button onclick="copyText('${escapeHTML(receiver.account)}', 'คัดลอกเลขบัญชี ${escapeHTML(t.toName)} แล้ว!')" class="text-[11px] bg-sky-100 hover:bg-sky-200 text-sky-700 px-2 py-0.5 rounded-md font-medium">คัดลอก</button>` : ''}
+                    </div>` : ''}
                   <div class="mt-3">
-                    <button onclick="togglePaidStatus('${key}')"
-                      class="text-xs px-3.5 py-1.5 rounded-full font-medium transition ${isPaid ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+                    <button onclick="togglePaidStatus('${rawKey}')" class="text-xs px-3.5 py-1.5 rounded-full font-medium transition ${isPaid ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
                       ${isPaid ? '✅ โอนเรียบร้อยแล้ว' : '☐ กดติ๊กว่าโอนแล้ว'}
                     </button>
                   </div>
                 </div>
-
                 <div class="flex sm:flex-col items-center gap-2 shrink-0">
                   ${receiver && receiver.qr
-                    ? `<img src="${receiver.qr}" onclick="openQrModal('${t.toId}', '${fmt(t.amount)}')"
-                        class="w-24 h-24 object-cover rounded-xl border border-slate-200 cursor-pointer hover:scale-105 transition bg-white" title="กดเพื่อขยายสแกน" />
-                       <button onclick="openQrModal('${t.toId}', '${fmt(t.amount)}')"
-                        class="text-[11px] text-sky-600 font-medium hover:underline">🔍 ขยาย QR สแกน</button>`
-                    : `<div class="w-24 h-24 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-[10px] text-slate-400 text-center p-2">
-                        ${escapeHTML(t.toName)} ยังไม่ได้แนบ QR
-                      </div>`
-                  }
+                    ? `<img src="${receiver.qr}" onclick="openQrModal('${t.toId}', '${fmt(t.amount)}')" class="w-24 h-24 object-cover rounded-xl border border-slate-200 cursor-pointer hover:scale-105 transition bg-white" />
+                       <button onclick="openQrModal('${t.toId}', '${fmt(t.amount)}')" class="text-[11px] text-sky-600 font-medium hover:underline">🔍 ขยาย QR สแกน</button>`
+                    : `<div class="w-24 h-24 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-[10px] text-slate-400 text-center p-2">${escapeHTML(t.toName)} ยังไม่ได้แนบ QR</div>`}
                 </div>
               </div>
             </div>
@@ -1083,15 +1037,7 @@
     }
 
     function renderAll() {
-      const total = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const { transfers } = calculateSettlements();
-
-      document.getElementById('count-members').textContent = state.members.length;
-      document.getElementById('count-expenses').textContent = state.expenses.length;
-      document.getElementById('stat-total').textContent = `${fmt(total)} ฿`;
-      document.getElementById('stat-members').textContent = `${state.members.length} คน`;
-      document.getElementById('stat-transfers').textContent = `${transfers.length} รายการ`;
-
+      updateStats();
       renderMembers();
       renderExpenseForm();
       renderExpenses();
@@ -1099,49 +1045,54 @@
     }
 
     function makeSampleQR(label, color) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
-        <rect width="300" height="300" fill="#ffffff"/>
-        <rect x="20" y="20" width="260" height="260" rx="16" fill="#f8fafc" stroke="${color}" stroke-width="6"/>
-        <rect x="45" y="45" width="60" height="60" fill="${color}" rx="6"/>
-        <rect x="57" y="57" width="36" height="36" fill="#fff"/>
-        <rect x="65" y="65" width="20" height="20" fill="${color}"/>
-        <rect x="195" y="45" width="60" height="60" fill="${color}" rx="6"/>
-        <rect x="207" y="57" width="36" height="36" fill="#fff"/>
-        <rect x="215" y="65" width="20" height="20" fill="${color}"/>
-        <rect x="45" y="195" width="60" height="60" fill="${color}" rx="6"/>
-        <rect x="57" y="207" width="36" height="36" fill="#fff"/>
-        <rect x="65" y="215" width="20" height="20" fill="${color}"/>
-        <rect x="125" y="125" width="50" height="50" fill="${color}" rx="8" opacity="0.25"/>
-        <text x="150" y="155" font-family="sans-serif" font-size="16" font-weight="bold" fill="${color}" text-anchor="middle">${label}</text>
-        <text x="150" y="240" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">QR ตัวอย่าง</text>
-      </svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#fff"/><rect x="16" y="16" width="208" height="208" rx="12" fill="#f8fafc" stroke="${color}" stroke-width="5"/><text x="120" y="128" font-family="sans-serif" font-size="18" font-weight="bold" fill="${color}" text-anchor="middle">${label}</text></svg>`;
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
     async function loadDemoData() {
-      if ((state.members.length || state.expenses.length) && !confirm('โหลดข้อมูลตัวอย่างจะทับข้อมูลเดิมในห้องนี้ ดำเนินการต่อไหม?')) return;
-      state = {
-        members: [
-          { id: 'd1', name: 'บีม', bank: 'กสิกรไทย (KBank)', account: '123-4-56789-0', qr: makeSampleQR('BEAM', '#0284c7') },
-          { id: 'd2', name: 'ต้น', bank: 'พร้อมเพย์', account: '081-234-5678', qr: makeSampleQR('TON', '#059669') },
-          { id: 'd3', name: 'แพรว', bank: 'ไทยพาณิชย์ (SCB)', account: '405-6-78901-2', qr: makeSampleQR('PRAEW', '#7c3aed') },
-          { id: 'd4', name: 'เจมส์', bank: 'กรุงไทย (KTB)', account: '987-6-54321-0', qr: makeSampleQR('JAMES', '#ea580c') }
-        ],
-        expenses: [
-          { id: 'e1', title: 'ค่าที่พัก 1 คืน', amount: 2400, payerId: 'd1', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: {} },
-          { id: 'e2', title: 'ค่าหมูกระทะ (เจมส์ไม่กินเบียร์)', amount: 1200, payerId: 'd2', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: { d4: 150 } },
-          { id: 'e3', title: 'ค่าน้ำมันรถ', amount: 600, payerId: 'd3', splitIds: ['d1', 'd3', 'd4'], customAmounts: {} }
-        ],
-        paidKeys: {}
-      };
-      await persistState('โหลดข้อมูลตัวอย่างเรียบร้อย');
+      if ((state.members.length || state.expenses.length) && !confirm('โหลดข้อมูลตัวอย่างจะเพิ่มลงในห้องนี้ ดำเนินการต่อไหม?')) return;
+      const now = Date.now();
+      const demoMembers = [
+        { id: 'd1', name: 'บีม', bank: 'กสิกรไทย (KBank)', account: '123-4-56789-0', qr: makeSampleQR('BEAM', '#0284c7'), createdAt: now },
+        { id: 'd2', name: 'ต้น', bank: 'พร้อมเพย์', account: '081-234-5678', qr: makeSampleQR('TON', '#059669'), createdAt: now + 1 },
+        { id: 'd3', name: 'แพรว', bank: 'ไทยพาณิชย์ (SCB)', account: '405-6-78901-2', qr: makeSampleQR('PRAEW', '#7c3aed'), createdAt: now + 2 },
+        { id: 'd4', name: 'เจมส์', bank: 'กรุงไทย (KTB)', account: '987-6-54321-0', qr: makeSampleQR('JAMES', '#ea580c'), createdAt: now + 3 }
+      ];
+      const demoExpenses = [
+        { id: 'e1', title: 'ค่าที่พัก 1 คืน', amount: 2400, payerId: 'd1', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: {}, createdAt: now },
+        { id: 'e2', title: 'ค่าหมูกระทะ (เจมส์ไม่กินเบียร์)', amount: 1200, payerId: 'd2', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: { d4: 150 }, createdAt: now + 1 },
+        { id: 'e3', title: 'ค่าน้ำมันรถ', amount: 600, payerId: 'd3', splitIds: ['d1', 'd3', 'd4'], customAmounts: {}, createdAt: now + 2 }
+      ];
+
+      if (useRealtime && membersCol) {
+        const batch = db.batch();
+        demoMembers.forEach(m => { const { id, ...data } = m; batch.set(membersCol.doc(id), data); });
+        demoExpenses.forEach(e => { const { id, ...data } = e; batch.set(expensesCol.doc(id), data); });
+        await batch.commit();
+      } else {
+        state.members = demoMembers;
+        state.expenses = demoExpenses;
+        saveLocal();
+        renderAll();
+      }
+      showToast('โหลดข้อมูลตัวอย่างเรียบร้อย');
       switchTab('summary');
     }
 
     async function clearAllData() {
       if (!confirm('ต้องการล้างข้อมูลทั้งหมดในห้องทริปนี้ใช่ไหม?')) return;
-      state = { members: [], expenses: [], paidKeys: {} };
-      await persistState('ล้างข้อมูลทั้งหมดแล้ว');
+      if (useRealtime && membersCol) {
+        const batch = db.batch();
+        state.members.forEach(m => batch.delete(membersCol.doc(m.id)));
+        state.expenses.forEach(e => batch.delete(expensesCol.doc(e.id)));
+        Object.keys(state.paidKeys).forEach(k => batch.delete(paidCol.doc(k)));
+        await batch.commit();
+      } else {
+        state = { members: [], expenses: [], paidKeys: {} };
+        saveLocal();
+        renderAll();
+      }
+      showToast('ล้างข้อมูลทั้งหมดแล้ว');
     }
 
     initRealtime();
