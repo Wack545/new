@@ -65,10 +65,10 @@
 
   <main class="max-w-3xl mx-auto px-4 mt-4 space-y-4">
 
-    <!-- Notice if Firebase not configured -->
+    <!-- Notice if Firebase connection fails -->
     <div id="setup-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-3.5 text-xs leading-relaxed">
-      <strong>⚠️ โหมดบันทึกในเครื่อง (ยังไม่ได้ใส่ apiKey / appId ของโปรเจกต์ Gsss):</strong>
-      หากต้องการให้ข้อมูลซิงก์แบบเรียลไทม์ข้ามเครื่องและดึง <code>welcome_message</code> จาก Remote Config ให้แทนที่ค่า <code>YOUR_API_KEY</code> และ <code>YOUR_APP_ID</code> ในโค้ด <code>index.html</code> ครับ
+      <strong>⚠️ โหมดบันทึกในเครื่อง:</strong>
+      เชื่อมต่อ Firebase ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตหรือเปิดใช้งาน <strong>Firestore Database (Start in test mode)</strong> ในโปรเจกต์ <code>gsss-ffe8c</code> ครับ
     </div>
 
     <!-- Quick Overview Bar -->
@@ -234,22 +234,24 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg hidden z-50"></div>
 
-  <!-- Firebase Compat SDK v10.13.2 (Firestore + Remote Config + setCustomSignals) -->
+  <!-- Firebase Compat SDK v10.13.2 (Firestore + Remote Config + Analytics) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-remote-config-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics-compat.js"></script>
 
   <script>
     // =========================================================================
     // ข้อมูลเชื่อมต่อกับ Firebase โปรเจกต์ Gsss (แผน Spark แบบไม่มีค่าใช้จ่าย)
     // =========================================================================
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
+      apiKey: "AIzaSyD1HLdkuhkrpRbcu6afBBtU_SOk54nBfHE",
       authDomain: "gsss-ffe8c.firebaseapp.com",
       projectId: "gsss-ffe8c",
       storageBucket: "gsss-ffe8c.firebasestorage.app",
       messagingSenderId: "916140476753",
-      appId: "YOUR_APP_ID"
+      appId: "1:916140476753:web:296da9520c9dd175b8eb70",
+      measurementId: "G-F4NWMRDBMB"
     };
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -369,7 +371,7 @@
         } catch (err) {
           console.error('Firestore write error:', err);
           setSyncBadge('offline', '🟡 บันทึกในเครื่อง (รอเน็ต)');
-          showToast('ซิงก์คลาวด์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตหรือขนาดรูป QR');
+          showToast('ซิงก์คลาวด์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตหรือเปิด Firestore Database');
         }
       } else {
         if (toastMsg) showToast(toastMsg);
@@ -389,6 +391,11 @@
 
       try {
         firebase.initializeApp(firebaseConfig);
+
+        // ===== Analytics =====
+        if (typeof firebase.analytics === 'function') {
+          try { firebase.analytics(); } catch (e) { console.warn('Analytics skipped:', e); }
+        }
 
         // ===== 1. Firebase Remote Config =====
         const remoteConfig = firebase.remoteConfig();
@@ -423,6 +430,7 @@
 
         tripRef.onSnapshot((doc) => {
           setSyncBadge('live', '🟢 เรียลไทม์');
+          document.getElementById('setup-banner').classList.add('hidden');
           if (doc.exists) {
             const data = doc.data() || {};
             state.members = Array.isArray(data.members) ? data.members : [];
