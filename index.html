@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>หารค่าทริป & เคลียร์หนี้อัตโนมัติ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f8fafc 100%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-16">
+
+  <!-- Header -->
+  <header class="bg-sky-600 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+          <span>🧳</span> หารค่าทริป & เคลียร์หนี้
+        </h1>
+        <p class="text-xs text-sky-100">หักลบกลบหนี้อัตโนมัติ พร้อมแสดง QR Code ผู้รับเงิน</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="loadDemoData()" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg transition font-medium">
+          ข้อมูลตัวอย่าง
+        </button>
+        <button onclick="clearAllData()" class="text-xs bg-rose-500/90 hover:bg-rose-600 px-3 py-1.5 rounded-lg transition font-medium">
+          ล้างข้อมูล
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-3xl mx-auto px-4 flex gap-1">
+      <button id="tab-btn-members" onclick="switchTab('members')" class="tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition bg-sky-50 text-sky-700">
+        1. สมาชิก & QR (<span id="count-members">0</span>)
+      </button>
+      <button id="tab-btn-expenses" onclick="switchTab('expenses')" class="tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500">
+        2. รายจ่าย (<span id="count-expenses">0</span>)
+      </button>
+      <button id="tab-btn-summary" onclick="switchTab('summary')" class="tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500">
+        3. สรุปยอดโอน
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 mt-5 space-y-5">
+
+    <!-- Quick Overview Bar -->
+    <section class="grid grid-cols-3 gap-3 text-center">
+      <div class="glass-card rounded-2xl p-3 shadow-sm border border-sky-100">
+        <div class="text-xs text-slate-500">ยอดใช้จ่ายรวม</div>
+        <div id="stat-total" class="text-base sm:text-lg font-bold text-sky-700 mt-0.5">0 ฿</div>
+      </div>
+      <div class="glass-card rounded-2xl p-3 shadow-sm border border-sky-100">
+        <div class="text-xs text-slate-500">สมาชิก</div>
+        <div id="stat-members" class="text-base sm:text-lg font-bold text-slate-700 mt-0.5">0 คน</div>
+      </div>
+      <div class="glass-card rounded-2xl p-3 shadow-sm border border-sky-100">
+        <div class="text-xs text-slate-500">รายการโอนเคลียร์</div>
+        <div id="stat-transfers" class="text-base sm:text-lg font-bold text-emerald-600 mt-0.5">0 รายการ</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: MEMBERS & QR -->
+    <section id="tab-members" class="space-y-4">
+      <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="font-semibold text-base mb-3 text-slate-800">➕ เพิ่มสมาชิกและแนบ QR Code รับเงิน</h2>
+        <form onsubmit="addMember(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อสมาชิก *</label>
+            <input id="member-name" type="text" required placeholder="เช่น บีม, ต้น, แพรว"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">แนบรูป QR Code พร้อมเพย์/ธนาคาร (ถ้ามี)</label>
+            <input id="member-qr" type="file" accept="image/*"
+              class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-100 file:text-sky-700 hover:file:bg-sky-200 cursor-pointer" />
+            <p class="text-[11px] text-slate-400 mt-1">* ระบบจะย่อขนาดรูปอัตโนมัติเพื่อประหยัดพื้นที่บันทึกในเบราว์เซอร์</p>
+          </div>
+          <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-medium py-2.5 rounded-xl text-sm transition shadow-sm">
+            บันทึกสมาชิก
+          </button>
+        </form>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="font-semibold text-base mb-3 text-slate-800">รายชื่อสมาชิกทั้งหมด</h2>
+        <div id="members-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXPENSES -->
+    <section id="tab-expenses" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="font-semibold text-base mb-3 text-slate-800">🧾 บันทึกรายจ่ายใหม่</h2>
+        <form onsubmit="addExpense(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">รายการ *</label>
+              <input id="exp-title" type="text" required placeholder="เช่น ค่าที่พัก, ค่าหมูกระทะ, ค่าน้ำมัน"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนเงิน (บาท) *</label>
+              <input id="exp-amount" type="number" step="0.01" min="0.01" required placeholder="0.00"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ใครเป็นคนจ่ายไปก่อน? *</label>
+            <select id="exp-payer" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm bg-white"></select>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-medium text-slate-600">ใครร่วมหารบ้าง? *</label>
+              <button type="button" onclick="toggleSelectAllSplit()" class="text-xs text-sky-600 hover:underline font-medium">
+                เลือก/ยกเลิกทั้งหมด
+              </button>
+            </div>
+            <div id="exp-split-container" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-medium py-2.5 rounded-xl text-sm transition shadow-sm">
+            เพิ่มรายการจ่าย
+          </button>
+        </form>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
+        <h2 class="font-semibold text-base mb-3 text-slate-800">รายการค่าใช้จ่ายที่บันทึกแล้ว</h2>
+        <div id="expenses-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SUMMARY & SETTLEMENT -->
+    <section id="tab-summary" class="hidden space-y-4">
+      <!-- Net Balance per Person -->
+      <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-base text-slate-800">📊 สรุปยอดสุทธิรายบุคคล (หลังหักลบ)</h2>
+        </div>
+        <div id="balances-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Optimal Transfers with QR -->
+      <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-semibold text-base text-slate-800">💸 รายการโอนเพื่อเคลียร์หนี้ (น้อยที่สุด)</h2>
+            <p class="text-xs text-slate-500">กดที่รูป QR Code เพื่อขยายใหญ่สำหรับสแกน</p>
+          </div>
+          <button onclick="copySummaryText()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-medium transition shadow-sm">
+            📋 คัดลอกสรุปส่ง LINE
+          </button>
+        </div>
+        <div id="settlements-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- QR Zoom Modal -->
+  <div id="qr-modal" onclick="closeQrModal()" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center p-4 z-50">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl p-5 max-w-sm w-full text-center shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="qr-modal-title" class="font-bold text-lg text-slate-800">QR Code รับเงิน</h3>
+        <button onclick="closeQrModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="qr-modal-amount" class="text-xl font-bold text-sky-600"></div>
+      <img id="qr-modal-img" src="" alt="QR Code" class="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-slate-50 mx-auto" />
+      <p class="text-xs text-slate-400">แตะพื้นที่ว่างด้านนอกเพื่อปิด</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg hidden z-50"></div>
+
+  <script>
+    const STORAGE_KEY = 'trip_splitter_data_v1';
+
+    let state = {
+      members: [],    // { id, name, qr }
+      expenses: [],   // { id, title, amount, payerId, splitIds }
+      paidKeys: {}    // { "fromId->toId:amount": true }
+    };
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmt(num) {
+      return Number(num).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        alert('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม (อาจเกิดจากรูป QR ขนาดใหญ่เกินไป) กรุณาลบรูปหรือสมาชิกที่ไม่ได้ใช้ครับ');
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.members = Array.isArray(parsed.members) ? parsed.members : [];
+          state.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
+          state.paidKeys = parsed.paidKeys && typeof parsed.paidKeys === 'object' ? parsed.paidKeys : {};
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function switchTab(tab) {
+      ['members', 'expenses', 'summary'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.className = 'tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition bg-sky-50 text-sky-700';
+        } else {
+          btn.className = 'tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500';
+        }
+      });
+      renderAll();
+    }
+
+    // Compress image to keep localStorage lightweight
+    function compressImage(file, maxSize = 600, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function addMember(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('member-name');
+      const qrInput = document.getElementById('member-qr');
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      let qrData = '';
+      if (qrInput.files && qrInput.files[0]) {
+        try {
+          qrData = await compressImage(qrInput.files[0]);
+        } catch {
+          showToast('ไม่สามารถอ่านไฟล์รูปภาพได้');
+        }
+      }
+
+      state.members.push({
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        qr: qrData
+      });
+      nameInput.value = '';
+      qrInput.value = '';
+      saveState();
+      renderAll();
+      showToast(`เพิ่ม "${name}" แล้ว`);
+    }
+
+    async function updateMemberQr(memberId, input) {
+      if (!input.files || !input.files[0]) return;
+      const member = state.members.find(m => m.id === memberId);
+      if (!member) return;
+      try {
+        member.qr = await compressImage(input.files[0]);
+        saveState();
+        renderAll();
+        showToast(`อัปเดต QR ของ "${member.name}" แล้ว`);
+      } catch {
+        showToast('อัปโหลดรูปไม่สำเร็จ');
+      }
+    }
+
+    function deleteMember(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      if (!confirm(`ต้องการลบ "${m.name}" ใช่ไหม? (รายจ่ายที่เกี่ยวข้องจะถูกปรับออก)`)) return;
+      state.members = state.members.filter(x => x.id !== id);
+      state.expenses = state.expenses
+        .filter(exp => exp.payerId !== id)
+        .map(exp => ({ ...exp, splitIds: exp.splitIds.filter(sid => sid !== id) }))
+        .filter(exp => exp.splitIds.length > 0);
+      saveState();
+      renderAll();
+    }
+
+    function addExpense(e) {
+      e.preventDefault();
+      if (state.members.length === 0) {
+        alert('กรุณาเพิ่มสมาชิกก่อนในแท็บที่ 1 ครับ');
+        switchTab('members');
+        return;
+      }
+      const title = document.getElementById('exp-title').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      const payerId = document.getElementById('exp-payer').value;
+      const splitIds = Array.from(document.querySelectorAll('input[name="split-member"]:checked')).map(el => el.value);
+
+      if (!title || isNaN(amount) || amount <= 0 || !payerId) return;
+      if (splitIds.length === 0) {
+        alert('กรุณาเลือกผู้ร่วมหารอย่างน้อย 1 คน');
+        return;
+      }
+
+      state.expenses.push({
+        id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        amount,
+        payerId,
+        splitIds
+      });
+
+      document.getElementById('exp-title').value = '';
+      document.getElementById('exp-amount').value = '';
+      saveState();
+      renderAll();
+      showToast(`เพิ่มรายการ "${title}" แล้ว`);
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function toggleSelectAllSplit() {
+      const boxes = document.querySelectorAll('input[name="split-member"]');
+      const allChecked = Array.from(boxes).every(b => b.checked);
+      boxes.forEach(b => b.checked = !allChecked);
+    }
+
+    // Calculate net balances and minimal transfers (Greedy)
+    function calculateSettlements() {
+      const paid = {};
+      const owed = {};
+      const net = {};
+      state.members.forEach(m => {
+        paid[m.id] = 0;
+        owed[m.id] = 0;
+        net[m.id] = 0;
+      });
+
+      state.expenses.forEach(exp => {
+        if (paid[exp.payerId] !== undefined) {
+          paid[exp.payerId] += exp.amount;
+        }
+        const validSplits = exp.splitIds.filter(id => owed[id] !== undefined);
+        if (validSplits.length > 0) {
+          const share = exp.amount / validSplits.length;
+          validSplits.forEach(id => {
+            owed[id] += share;
+          });
+        }
+      });
+
+      const debtors = [];
+      const creditors = [];
+
+      state.members.forEach(m => {
+        const balance = paid[m.id] - owed[m.id];
+        net[m.id] = balance;
+        if (balance < -0.01) {
+          debtors.push({ id: m.id, name: m.name, amount: -balance });
+        } else if (balance > 0.01) {
+          creditors.push({ id: m.id, name: m.name, amount: balance });
+        }
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const d = debtors[i];
+        const c = creditors[j];
+        const amt = Math.min(d.amount, c.amount);
+        if (amt > 0.01) {
+          transfers.push({
+            fromId: d.id,
+            fromName: d.name,
+            toId: c.id,
+            toName: c.name,
+            amount: Math.round(amt * 100) / 100
+          });
+        }
+        d.amount -= amt;
+        c.amount -= amt;
+        if (d.amount < 0.01) i++;
+        if (c.amount < 0.01) j++;
+      }
+
+      return { paid, owed, net, transfers };
+    }
+
+    function togglePaidStatus(key) {
+      if (state.paidKeys[key]) {
+        delete state.paidKeys[key];
+      } else {
+        state.paidKeys[key] = true;
+      }
+      saveState();
+      renderSummary();
+    }
+
+    function openQrModal(name, imgSrc, amountText = '') {
+      document.getElementById('qr-modal-title').textContent = `QR รับเงิน: ${name}`;
+      document.getElementById('qr-modal-amount').textContent = amountText ? `ยอดโอน ${amountText} บาท` : '';
+      document.getElementById('qr-modal-img').src = imgSrc;
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copySummaryText() {
+      const { transfers } = calculateSettlements();
+      const total = state.expenses.reduce((s, e) => s + e.amount, 0);
+      let text = `สรุปยอดหารค่าทริป\nยอดใช้จ่ายรวม: ${fmt(total)} บาท\n`;
+      if (transfers.length === 0) {
+        text += `\nเคลียร์กันครบแล้ว ไม่มียอดค้างโอน 🎉`;
+      } else {
+        text += `\nรายการโอนเงิน (หักลบแล้ว):\n`;
+        transfers.forEach((t, idx) => {
+          const key = `${t.fromId}->${t.toId}:${t.amount.toFixed(2)}`;
+          const done = state.paidKeys[key] ? ' [โอนแล้ว ✅]' : '';
+          text += `${idx + 1}. ${t.fromName} ➔ ${t.toName}: ${fmt(t.amount)} บาท${done}\n`;
+        });
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('คัดลอกข้อความสรุปเรียบร้อย!');
+      }).catch(() => {
+        prompt('คัดลอกข้อความนี้ส่งเข้ากลุ่ม LINE ได้เลย:', text);
+      });
+    }
+
+    function renderMembers() {
+      const list = document.getElementById('members-list');
+      if (state.members.length === 0) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">ยังไม่มีสมาชิก เพิ่มชื่อและแนบ QR Code ด้านบนได้เลย</div>`;
+        return;
+      }
+      list.innerHTML = state.members.map(m => `
+        <div class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+          <div class="w-16 h-16 shrink-0 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden">
+            ${m.qr
+              ? `<img src="${m.qr}" onclick="openQrModal('${escapeHTML(m.name)}', '${m.qr}')" class="w-full h-full object-cover cursor-pointer hover:opacity-85 transition" title="กดเพื่อขยายดู QR" />`
+              : `<span class="text-[10px] text-slate-400 text-center px-1">ไม่มี QR</span>`
+            }
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-sm text-slate-800 truncate">${escapeHTML(m.name)}</div>
+            <label class="inline-block mt-1.5 text-[11px] text-sky-600 hover:underline cursor-pointer font-medium">
+              ${m.qr ? 'เปลี่ยนรูป QR' : '+ แนบรูป QR'}
+              <input type="file" accept="image/*" class="hidden" onchange="updateMemberQr('${m.id}', this)" />
+            </label>
+          </div>
+          <button onclick="deleteMember('${m.id}')" class="text-slate-400 hover:text-rose-500 p-1.5 text-sm" title="ลบสมาชิก">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    function renderExpenseForm() {
+      const payerSelect = document.getElementById('exp-payer');
+      const splitContainer = document.getElementById('exp-split-container');
+
+      if (state.members.length === 0) {
+        payerSelect.innerHTML = `<option value="">-- กรุณาเพิ่มสมาชิกก่อน --</option>`;
+        splitContainer.innerHTML = `<span class="text-xs text-slate-400">ยังไม่มีสมาชิก</span>`;
+        return;
+      }
+
+      const prevPayer = payerSelect.value;
+      payerSelect.innerHTML = state.members.map(m =>
+        `<option value="${m.id}" ${m.id === prevPayer ? 'selected' : ''}>${escapeHTML(m.name)}</option>`
+      ).join('');
+
+      splitContainer.innerHTML = state.members.map(m => `
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-sky-200 bg-sky-50 hover:bg-sky-100 cursor-pointer text-xs font-medium text-sky-900 select-none">
+          <input type="checkbox" name="split-member" value="${m.id}" checked class="accent-sky-600 rounded" />
+          ${escapeHTML(m.name)}
+        </label>
+      `).join('');
+    }
+
+    function renderExpenses() {
+      const list = document.getElementById('expenses-list');
+      if (state.expenses.length === 0) {
+        list.innerHTML = `<div class="text-center py-8 text-sm text-slate-400">ยังไม่มีรายการค่าใช้จ่าย</div>`;
+        return;
+      }
+      const memberMap = Object.fromEntries(state.members.map(m => [m.id, m.name]));
+      list.innerHTML = [...state.expenses].reverse().map(exp => {
+        const payerName = memberMap[exp.payerId] || 'ไม่ทราบ';
+        const splitNames = exp.splitIds.map(id => memberMap[id]).filter(Boolean).join(', ');
+        const perPerson = exp.amount / exp.splitIds.length;
+        return `
+          <div class="flex items-start justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-white">
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-slate-800">${escapeHTML(exp.title)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                <span class="text-sky-700 font-medium">${escapeHTML(payerName)}</span> ออกไปก่อน •
+                หาร ${exp.splitIds.length} คน (คนละ ${fmt(perPerson)} ฿)
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">ร่วมหาร: ${escapeHTML(splitNames)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold text-sm text-slate-800">${fmt(exp.amount)} ฿</span>
+              <button onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-500 p-1 text-sm" title="ลบรายการ">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSummary() {
+      const { paid, owed, net, transfers } = calculateSettlements();
+      const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
+
+      // Balances list
+      const balList = document.getElementById('balances-list');
+      if (state.members.length === 0) {
+        balList.innerHTML = `<div class="text-center py-6 text-sm text-slate-400">เพิ่มสมาชิกและรายจ่ายเพื่อดูยอดสรุป</div>`;
+      } else {
+        balList.innerHTML = state.members.map(m => {
+          const b = net[m.id] || 0;
+          const badgeClass = b > 0.01
+            ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+            : b < -0.01
+              ? 'text-rose-700 bg-rose-50 border-rose-200'
+              : 'text-slate-600 bg-slate-50 border-slate-200';
+          const statusText = b > 0.01
+            ? `ได้คืน +${fmt(b)} ฿`
+            : b < -0.01
+              ? `ต้องจ่าย -${fmt(Math.abs(b))} ฿`
+              : `พอดี 0.00 ฿`;
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-100 bg-slate-50/70">
+              <div>
+                <div class="font-semibold text-sm text-slate-800">${escapeHTML(m.name)}</div>
+                <div class="text-[11px] text-slate-500">จ่ายไป ${fmt(paid[m.id] || 0)} ฿ • ส่วนของตัวเอง ${fmt(owed[m.id] || 0)} ฿</div>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${badgeClass}">${statusText}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Settlements list
+      const setList = document.getElementById('settlements-list');
+      if (transfers.length === 0) {
+        setList.innerHTML = `<div class="text-center py-8 text-sm text-emerald-600 font-medium">🎉 ไม่มีรายการค้างโอน หรือยังไม่ได้เพิ่มรายจ่าย</div>`;
+      } else {
+        setList.innerHTML = transfers.map(t => {
+          const receiver = memberMap[t.toId];
+          const key = `${t.fromId}->${t.toId}:${t.amount.toFixed(2)}`;
+          const isPaid = !!state.paidKeys[key];
+          return `
+            <div class="p-4 rounded-2xl border transition ${isPaid ? 'bg-emerald-50/60 border-emerald-200 opacity-80' : 'bg-white border-sky-200 shadow-sm'}">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-rose-600 text-base">${escapeHTML(t.fromName)}</span>
+                    <span class="text-xs text-slate-400">โอนให้</span>
+                    <span class="font-bold text-emerald-700 text-base">${escapeHTML(t.toName)}</span>
+                  </div>
+                  <div class="text-2xl font-bold text-sky-700 mt-1">${fmt(t.amount)} <span class="text-sm font-normal text-slate-500">บาท</span></div>
+                  <div class="mt-3">
+                    <button onclick="togglePaidStatus('${key}')"
+                      class="text-xs px-3.5 py-1.5 rounded-full font-medium transition ${isPaid ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+                      ${isPaid ? '✅ โอนเรียบร้อยแล้ว' : '☐ กดติ๊กว่าโอนแล้ว'}
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex sm:flex-col items-center gap-2 shrink-0">
+                  ${receiver && receiver.qr
+                    ? `<img src="${receiver.qr}" onclick="openQrModal('${escapeHTML(t.toName)}', '${receiver.qr}', '${fmt(t.amount)}')"
+                        class="w-24 h-24 object-cover rounded-xl border border-slate-200 cursor-pointer hover:scale-105 transition bg-white" title="กดเพื่อขยายสแกน" />
+                       <button onclick="openQrModal('${escapeHTML(t.toName)}', '${receiver.qr}', '${fmt(t.amount)}')"
+                        class="text-[11px] text-sky-600 font-medium hover:underline">🔍 ขยาย QR สแกน</button>`
+                    : `<div class="w-24 h-24 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-[10px] text-slate-400 text-center p-2">
+                        ${escapeHTML(t.toName)} ยังไม่ได้แนบ QR
+                      </div>`
+                  }
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderAll() {
+      const total = state.expenses.reduce((s, e) => s + e.amount, 0);
+      const { transfers } = calculateSettlements();
+
+      document.getElementById('count-members').textContent = state.members.length;
+      document.getElementById('count-expenses').textContent = state.expenses.length;
+      document.getElementById('stat-total').textContent = `${fmt(total)} ฿`;
+      document.getElementById('stat-members').textContent = `${state.members.length} คน`;
+      document.getElementById('stat-transfers').textContent = `${transfers.length} รายการ`;
+
+      renderMembers();
+      renderExpenseForm();
+      renderExpenses();
+      renderSummary();
+    }
+
+    function makeSampleQR(label, color) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+        <rect width="300" height="300" fill="#ffffff"/>
+        <rect x="20" y="20" width="260" height="260" rx="16" fill="#f8fafc" stroke="${color}" stroke-width="6"/>
+        <rect x="45" y="45" width="60" height="60" fill="${color}" rx="6"/>
+        <rect x="57" y="57" width="36" height="36" fill="#fff"/>
+        <rect x="65" y="65" width="20" height="20" fill="${color}"/>
+        <rect x="195" y="45" width="60" height="60" fill="${color}" rx="6"/>
+        <rect x="207" y="57" width="36" height="36" fill="#fff"/>
+        <rect x="215" y="65" width="20" height="20" fill="${color}"/>
+        <rect x="45" y="195" width="60" height="60" fill="${color}" rx="6"/>
+        <rect x="57" y="207" width="36" height="36" fill="#fff"/>
+        <rect x="65" y="215" width="20" height="20" fill="${color}"/>
+        <rect x="125" y="125" width="50" height="50" fill="${color}" rx="8" opacity="0.25"/>
+        <text x="150" y="155" font-family="sans-serif" font-size="16" font-weight="bold" fill="${color}" text-anchor="middle">${label}</text>
+        <text x="150" y="240" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">QR ตัวอย่าง</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function loadDemoData() {
+      if ((state.members.length || state.expenses.length) && !confirm('โหลดข้อมูลตัวอย่างจะทับข้อมูลเดิม ดำเนินการต่อไหม?')) return;
+      state = {
+        members: [
+          { id: 'd1', name: 'บีม', qr: makeSampleQR('BEAM', '#0284c7') },
+          { id: 'd2', name: 'ต้น', qr: makeSampleQR('TON', '#059669') },
+          { id: 'd3', name: 'แพรว', qr: makeSampleQR('PRAEW', '#7c3aed') },
+          { id: 'd4', name: 'เจมส์', qr: makeSampleQR('JAMES', '#ea580c') }
+        ],
+        expenses: [
+          { id: 'e1', title: 'ค่าที่พัก 1 คืน', amount: 2400, payerId: 'd1', splitIds: ['d1', 'd2', 'd3', 'd4'] },
+          { id: 'e2', title: 'ค่าหมูกระทะ & เครื่องดื่ม', amount: 1200, payerId: 'd2', splitIds: ['d1', 'd2', 'd3', 'd4'] },
+          { id: 'e3', title: 'ค่าน้ำมันรถ', amount: 600, payerId: 'd3', splitIds: ['d1', 'd3', 'd4'] }
+        ],
+        paidKeys: {}
+      };
+      saveState();
+      renderAll();
+      switchTab('summary');
+      showToast('โหลดข้อมูลตัวอย่างเรียบร้อย');
+    }
+
+    function clearAllData() {
+      if (!confirm('ต้องการล้างข้อมูลทั้งหมดใช่ไหม?')) return;
+      state = { members: [], expenses: [], paidKeys: {} };
+      saveState();
+      renderAll();
+      showToast('ล้างข้อมูลทั้งหมดแล้ว');
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
