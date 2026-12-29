@@ -265,23 +265,21 @@
   <!-- Firebase Compat SDK v10.13.2 -->
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-remote-config-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-analytics-compat.js"></script>
 
   <script>
     const firebaseConfig = {
-      apiKey: "AIzaSyD1HLdkuhkrpRbcu6afBBtU_SOk54nBfHE",
-      authDomain: "gsss-ffe8c.firebaseapp.com",
-      projectId: "gsss-ffe8c",
-      storageBucket: "gsss-ffe8c.firebasestorage.app",
-      messagingSenderId: "916140476753",
-      appId: "1:916140476753:web:296da9520c9dd175b8eb70",
-      measurementId: "G-F4NWMRDBMB"
+      apiKey: "AIzaSyB-Ce9ERH0q6OJXEpKc4-TpoeLWQe_VMN8",
+      authDomain: "aaaa-51d6e.firebaseapp.com",
+      projectId: "aaaa-51d6e",
+      storageBucket: "aaaa-51d6e.firebasestorage.app",
+      messagingSenderId: "222285121861",
+      appId: "1:222285121861:web:3a4c24e8bf0470f9d3962c",
+      measurementId: "G-ZVPFGS2VDE"
     };
 
     const urlParams = new URLSearchParams(window.location.search);
     const TRIP_ID = (urlParams.get('trip') || 'default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'default';
-    const LOCAL_KEY = `trip_splitter_v5_${TRIP_ID}`;
+    const LOCAL_KEY = `trip_splitter_v6_${TRIP_ID}`;
 
     let db = null;
     let membersCol = null;
@@ -394,10 +392,6 @@
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
         }
-        if (typeof firebase.analytics === 'function') {
-          try { firebase.analytics(); } catch (e) {}
-        }
-
         // เชื่อมต่อเซิร์ฟเวอร์ Firestore โดยตรง (ตัด enablePersistence ออกแล้ว)
         db = firebase.firestore();
 
@@ -450,16 +444,6 @@
           renderSummary();
         }, handleSnapshotError);
 
-        const remoteConfig = firebase.remoteConfig();
-        remoteConfig.settings.minimumFetchIntervalMillis = 3600000;
-        remoteConfig.defaultConfig = { "welcome_message": "Real-time Cloud Sync" };
-        remoteConfig.fetchAndActivate()
-          .then(() => {
-            const val = remoteConfig.getValue("welcome_message").asString();
-            const banner = document.getElementById("welcome-banner");
-            if (banner && val) banner.textContent = val;
-          })
-          .catch(() => {});
       } catch (err) {
         console.error('Firebase init error:', err);
         setSyncBadge('error', '🔴 เชื่อมต่อไม่ได้');
