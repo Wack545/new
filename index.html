@@ -29,9 +29,9 @@
         <p class="text-xs text-slate-500">กรอกรหัสห้องเดิมเพื่อเข้าร่วม เลือกห้องที่มีอยู่ หรือสร้างห้องใหม่</p>
       </div>
 
-      <!-- Join existing room -->
+      <!-- Join existing room (code only) -->
       <form onsubmit="submitRoomLobby(event, 'join')" class="space-y-2 bg-sky-50/70 border border-sky-100 rounded-2xl p-4">
-        <label class="block text-xs font-semibold text-sky-800">🔑 เข้าห้องที่มีอยู่แล้ว</label>
+        <label class="block text-xs font-semibold text-sky-800">🔑 เข้าห้องที่มีอยู่แล้ว (ใส่รหัสห้อง)</label>
         <div class="flex gap-2">
           <input id="lobby-join-input" type="text" placeholder="ใส่รหัสห้อง เช่น chiangmai2026"
             class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm bg-white" />
@@ -42,7 +42,7 @@
         <p id="lobby-join-error" class="text-[11px] text-rose-600 font-medium hidden"></p>
       </form>
 
-      <!-- Existing Rooms List from Firestore -->
+      <!-- Existing Rooms List (display name only) -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-700">📋 ห้องที่มีอยู่แล้ว</span>
@@ -61,23 +61,31 @@
         <div class="flex-1 h-px bg-slate-200"></div>
       </div>
 
-      <!-- Create new room -->
-      <form onsubmit="submitRoomLobby(event, 'create')" class="space-y-2 bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+      <!-- Create new room (Thai name + code) -->
+      <form onsubmit="submitRoomLobby(event, 'create')" class="space-y-2.5 bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
         <div class="flex items-center justify-between">
           <label class="text-xs font-semibold text-amber-900">➕ สร้างห้องใหม่</label>
           <button type="button" onclick="generateRandomRoomCode()" class="text-[11px] text-amber-700 hover:underline font-medium">
             🎲 สุ่มรหัสห้อง
           </button>
         </div>
-        <div class="flex gap-2">
-          <input id="lobby-create-input" type="text" placeholder="ตั้งชื่อห้อง (อังกฤษ/ตัวเลข)"
-            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-400 outline-none text-sm bg-white" />
-          <button id="btn-lobby-create" type="submit" class="bg-amber-400 hover:bg-amber-500 text-slate-900 px-4 py-2.5 rounded-xl text-sm font-bold shrink-0 transition shadow-sm">
-            สร้างห้อง
-          </button>
+        <div>
+          <label class="block text-[11px] text-slate-600 mb-1">ชื่อห้อง (ภาษาไทยได้) *</label>
+          <input id="lobby-create-name" type="text" placeholder="เช่น ทริปเชียงใหม่, ค่าเหล้าวันศุกร์"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-400 outline-none text-sm bg-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-600 mb-1">รหัสห้อง (อังกฤษ/ตัวเลข เพื่อใช้เข้าห้อง) *</label>
+          <div class="flex gap-2">
+            <input id="lobby-create-input" type="text" placeholder="เช่น trip-cnx26"
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-400 outline-none text-sm bg-white" />
+            <button id="btn-lobby-create" type="submit" class="bg-amber-400 hover:bg-amber-500 text-slate-900 px-4 py-2.5 rounded-xl text-sm font-bold shrink-0 transition shadow-sm">
+              สร้างห้อง
+            </button>
+          </div>
         </div>
         <p id="lobby-create-error" class="text-[11px] text-rose-600 font-medium hidden"></p>
-        <p class="text-[10px] text-slate-500">* ใช้ภาษาอังกฤษ ตัวเลข หรือขีดกลาง (-) ไม่มีเว้นวรรค</p>
+        <p class="text-[10px] text-slate-500">* รหัสห้องใช้ภาษาอังกฤษ ตัวเลข หรือขีดกลาง (-) ไม่มีเว้นวรรค</p>
       </form>
     </div>
   </div>
@@ -114,7 +122,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white text-slate-800 px-4 py-3.5 rounded-2xl shadow-lg border-2 border-amber-300">
         <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
           <span class="text-xs sm:text-sm font-semibold text-slate-500">🏠 ห้องปัจจุบัน:</span>
-          <strong id="trip-room-label" class="text-base sm:text-lg font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-xl truncate max-w-[180px]">-</strong>
+          <strong id="trip-room-label" class="text-base sm:text-lg font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1 rounded-xl truncate max-w-[200px]">-</strong>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button onclick="openRoomLobby()" class="flex-1 sm:flex-none bg-amber-400 hover:bg-amber-500 text-slate-900 px-4 py-2.5 rounded-xl font-bold text-sm transition shadow-sm flex items-center justify-center gap-1.5">
@@ -376,6 +384,7 @@
       : '';
     const LOCAL_KEY = `trip_splitter_v6_${TRIP_ID || 'none'}`;
 
+    let currentRoomName = TRIP_ID;
     let db = null;
     let membersCol = null;
     let expensesCol = null;
@@ -455,11 +464,12 @@
 
         listEl.innerHTML = rooms.map(r => {
           const isCurrent = r.id === TRIP_ID;
+          const displayName = (r.name && String(r.name).trim()) ? String(r.name).trim() : r.id;
           return `
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isCurrent ? 'bg-sky-50 border-sky-300' : 'bg-white border-slate-200'}">
               <button type="button" onclick="navigateToRoom('${escapeHTML(r.id)}')" class="flex-1 text-left min-w-0">
                 <div class="font-semibold text-xs sm:text-sm ${isCurrent ? 'text-sky-700' : 'text-slate-800'} truncate">
-                  ${escapeHTML(r.id)} ${isCurrent ? '<span class="text-[10px] font-normal text-sky-600">(ห้องปัจจุบัน)</span>' : ''}
+                  ${escapeHTML(displayName)} ${isCurrent ? '<span class="text-[10px] font-normal text-sky-600">(ห้องปัจจุบัน)</span>' : ''}
                 </div>
               </button>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -467,7 +477,7 @@
                   class="text-[11px] bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 rounded-lg font-medium transition">
                   เข้า
                 </button>
-                <button type="button" onclick="deleteRoom('${escapeHTML(r.id)}')" title="ลบห้องนี้ทิ้ง"
+                <button type="button" onclick="deleteRoom('${escapeHTML(r.id)}', '${escapeHTML(displayName)}')" title="ลบห้องนี้ทิ้ง"
                   class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2 py-1 rounded-lg font-medium transition">
                   🗑️ ลบ
                 </button>
@@ -481,8 +491,9 @@
       }
     }
 
-    async function deleteRoom(roomId) {
-      if (!confirm(`⚠️ ยืนยันการลบห้อง "${roomId}"?\nข้อมูลสมาชิก รายจ่าย และสลิปทั้งหมดในห้องนี้จะถูกลบถาวร!`)) return;
+    async function deleteRoom(roomId, displayName) {
+      const label = displayName || roomId;
+      if (!confirm(`⚠️ ยืนยันการลบห้อง "${label}"?\nข้อมูลสมาชิก รายจ่าย และสลิปทั้งหมดในห้องนี้จะถูกลบถาวร!`)) return;
 
       try {
         ensureFirebase();
@@ -503,7 +514,7 @@
         removeRecentRoom(roomId);
         try { localStorage.removeItem(`trip_splitter_v6_${roomId}`); } catch (e) {}
 
-        showToast(`🗑️ ลบห้อง "${roomId}" เรียบร้อยแล้ว`);
+        showToast(`🗑️ ลบห้อง "${label}" เรียบร้อยแล้ว`);
 
         if (roomId === TRIP_ID) {
           const url = new URL(window.location.href);
@@ -539,35 +550,22 @@
       const rawVal = document.getElementById(inputId).value.trim();
       const roomId = sanitizeRoomId(rawVal);
 
-      if (!roomId) {
-        const target = mode === 'create' ? createErrEl : joinErrEl;
-        target.textContent = mode === 'create'
-          ? 'กรุณาตั้งชื่อห้อง (ใช้ภาษาอังกฤษ ตัวเลข หรือ - เท่านั้น)'
-          : 'กรุณากรอกรหัสห้องที่ต้องการเข้า';
-        target.classList.remove('hidden');
-        return;
-      }
+      if (mode === 'create') {
+        const roomName = document.getElementById('lobby-create-name').value.trim();
+        if (!roomName) {
+          createErrEl.textContent = 'กรุณาตั้งชื่อห้อง (ภาษาไทยหรืออังกฤษ)';
+          createErrEl.classList.remove('hidden');
+          return;
+        }
+        if (!roomId) {
+          createErrEl.textContent = 'กรุณาตั้งรหัสห้อง (ใช้ภาษาอังกฤษ ตัวเลข หรือ - เท่านั้น)';
+          createErrEl.classList.remove('hidden');
+          return;
+        }
 
-      try {
-        ensureFirebase();
-        const tripRef = db.collection('trips').doc(roomId);
-
-        if (mode === 'join') {
-          const btn = document.getElementById('btn-lobby-join');
-          btn.disabled = true;
-          btn.textContent = 'ตรวจสอบ...';
-
-          const docSnap = await tripRef.get({ source: 'server' });
-          btn.disabled = false;
-          btn.textContent = 'เข้าห้อง';
-
-          if (!docSnap.exists) {
-            joinErrEl.textContent = `❌ ไม่พบรหัสห้อง "${roomId}" ในระบบ กรุณาตรวจสอบรหัสห้อง หรือกดเลือกจากรายการด้านล่าง`;
-            joinErrEl.classList.remove('hidden');
-            return;
-          }
-          navigateToRoom(roomId);
-        } else {
+        try {
+          ensureFirebase();
+          const tripRef = db.collection('trips').doc(roomId);
           const btn = document.getElementById('btn-lobby-create');
           btn.disabled = true;
           btn.textContent = 'กำลังสร้าง...';
@@ -576,24 +574,56 @@
           if (docSnap.exists) {
             btn.disabled = false;
             btn.textContent = 'สร้างห้อง';
-            createErrEl.textContent = `⚠️ มีห้องชื่อ "${roomId}" อยู่แล้ว กรุณาใช้ชื่ออื่น หรือกดเข้าจากช่องด้านบน`;
+            createErrEl.textContent = `⚠️ มีรหัสห้อง "${roomId}" อยู่แล้ว กรุณาใช้รหัสอื่น หรือกดเข้าจากช่องด้านบน`;
             createErrEl.classList.remove('hidden');
             return;
           }
 
-          await tripRef.set({ createdAt: Date.now() });
+          await tripRef.set({
+            name: roomName,
+            createdAt: Date.now()
+          });
           btn.disabled = false;
           btn.textContent = 'สร้างห้อง';
           navigateToRoom(roomId);
+        } catch (err) {
+          document.getElementById('btn-lobby-create').disabled = false;
+          document.getElementById('btn-lobby-create').textContent = 'สร้างห้อง';
+          createErrEl.textContent = `เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ${err?.message || err}`;
+          createErrEl.classList.remove('hidden');
         }
+        return;
+      }
+
+      // Join mode (code only)
+      if (!roomId) {
+        joinErrEl.textContent = 'กรุณากรอกรหัสห้องที่ต้องการเข้า';
+        joinErrEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        ensureFirebase();
+        const tripRef = db.collection('trips').doc(roomId);
+        const btn = document.getElementById('btn-lobby-join');
+        btn.disabled = true;
+        btn.textContent = 'ตรวจสอบ...';
+
+        const docSnap = await tripRef.get({ source: 'server' });
+        btn.disabled = false;
+        btn.textContent = 'เข้าห้อง';
+
+        if (!docSnap.exists) {
+          joinErrEl.textContent = `❌ ไม่พบรหัสห้อง "${roomId}" ในระบบ กรุณาตรวจสอบรหัสห้อง หรือกดเลือกจากรายการด้านล่าง`;
+          joinErrEl.classList.remove('hidden');
+          return;
+        }
+        navigateToRoom(roomId);
       } catch (err) {
         document.getElementById('btn-lobby-join').disabled = false;
         document.getElementById('btn-lobby-join').textContent = 'เข้าห้อง';
-        document.getElementById('btn-lobby-create').disabled = false;
-        document.getElementById('btn-lobby-create').textContent = 'สร้างห้อง';
-        const target = mode === 'create' ? createErrEl : joinErrEl;
-        target.textContent = `เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ${err?.message || err}`;
-        target.classList.remove('hidden');
+        joinErrEl.textContent = `เชื่อมต่อฐานข้อมูลไม่สำเร็จ: ${err?.message || err}`;
+        joinErrEl.classList.remove('hidden');
       }
     }
 
@@ -712,7 +742,6 @@
     }
 
     async function initRealtime() {
-      // ถ้าเปิดเว็บโดยไม่มี ?trip=... ให้เด้งหน้าต่างใส่รหัสห้อง / เลือกห้อง / สร้างห้องก่อน
       if (!TRIP_ID) {
         document.getElementById('trip-room-label').textContent = 'ยังไม่ได้เลือกห้อง';
         setSyncBadge('syncing', '🏠 กรุณาเลือกห้อง');
@@ -725,7 +754,6 @@
         ensureFirebase();
         const tripDoc = db.collection('trips').doc(TRIP_ID);
 
-        // ตรวจสอบว่าห้องมีอยู่จริงก่อนเข้า
         const docSnap = await tripDoc.get({ source: 'server' });
         if (!docSnap.exists) {
           document.getElementById('trip-room-label').textContent = 'ไม่พบห้องนี้';
@@ -738,8 +766,11 @@
           return;
         }
 
+        const roomData = docSnap.data() || {};
+        currentRoomName = (roomData.name && String(roomData.name).trim()) ? String(roomData.name).trim() : TRIP_ID;
+
         saveRecentRoom(TRIP_ID);
-        document.getElementById('trip-room-label').textContent = TRIP_ID;
+        document.getElementById('trip-room-label').textContent = currentRoomName;
         loadLocal();
         renderAll();
 
@@ -1361,7 +1392,7 @@
       const { transfers } = calculateSettlements();
       const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
       const total = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      let text = `สรุปยอดหารค่าทริป (${TRIP_ID})\nยอดใช้จ่ายรวม: ${fmt(total)} บาท\n`;
+      let text = `สรุปยอดหารค่าทริป (${currentRoomName})\nยอดใช้จ่ายรวม: ${fmt(total)} บาท\n`;
       if (transfers.length === 0) {
         text += `\nเคลียร์กันครบแล้ว ไม่มียอดค้างโอน 🎉`;
       } else {
