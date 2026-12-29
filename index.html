@@ -20,11 +20,38 @@
 </head>
 <body class="text-slate-800 pb-16">
 
-  <!-- Entry Room Lobby Modal (shown when opening without ?trip=) -->
+  <!-- Email Login Modal (shown first before entering) -->
+  <div id="email-login-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden items-center justify-center p-4 z-[60]">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <div class="text-4xl">📧</div>
+        <h2 class="text-xl font-bold text-slate-800">เข้าสู่ระบบหารเงิน</h2>
+        <p class="text-xs text-slate-500">กรอกอีเมลเพื่อยืนยันตัวตน (ใช้สำหรับแก้ไขข้อมูลของตัวเองและรับแจ้งเตือนทวงหนี้ทางเมล)</p>
+      </div>
+      <form onsubmit="submitEmailLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">อีเมลของคุณ *</label>
+          <input id="login-email-input" type="email" required placeholder="เช่น name@gmail.com"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อเล่นที่แสดง (ถ้ามี)</label>
+          <input id="login-name-input" type="text" placeholder="เช่น บีม, ต้น"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
+          เข้าใช้งาน
+        </button>
+      </form>
+      <p class="text-[10px] text-slate-400 text-center">* ข้อมูลอีเมลจะถูกบันทึกไว้ในเครื่องนี้ และเชื่อมกับรายการของคุณในห้องทริป</p>
+    </div>
+  </div>
+
+  <!-- Entry Room Lobby Modal -->
   <div id="room-lobby-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 my-auto">
       <div class="text-center space-y-1">
-        <div class="text-4xl">🧳</div>
+        <div class="text-4xl">💸</div>
         <h2 class="text-xl font-bold text-slate-800">ยินดีต้อนรับสู่ หารเงิน</h2>
         <p class="text-xs text-slate-500">กรอกรหัสห้องเดิมเพื่อเข้าร่วม เลือกห้องที่มีอยู่ หรือสร้างห้องใหม่</p>
       </div>
@@ -42,7 +69,7 @@
         <p id="lobby-join-error" class="text-[11px] text-rose-600 font-medium hidden"></p>
       </form>
 
-      <!-- Existing Rooms List (display name only) -->
+      <!-- Existing Rooms List (display name only; delete button ONLY in admin mode ?me-11) -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-700">📋 ห้องที่มีอยู่แล้ว</span>
@@ -102,18 +129,21 @@
             <span id="sync-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 font-semibold">
               🟡 กำลังเชื่อมต่อ...
             </span>
+            <span id="admin-badge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-purple-600 text-white font-semibold">
+              🛡️ หลังบ้าน (Admin)
+            </span>
           </div>
           <p id="welcome-banner" class="text-xs text-sky-100 font-medium mt-0.5">Real-time Cloud Sync</p>
         </div>
-        <div class="flex gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="openEmailLogin(true)" id="user-email-pill" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg transition font-medium max-w-[160px] truncate" title="เปลี่ยนอีเมลผู้ใช้งาน">
+            📧 ยังไม่ล็อกอิน
+          </button>
           <button onclick="forceSyncNow()" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-lg transition font-medium" title="บังคับดึงข้อมูลล่าสุดจากเซิร์ฟเวอร์">
             🔄 รีเฟรช
           </button>
           <button onclick="loadDemoData()" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-lg transition font-medium">
             ตัวอย่าง
-          </button>
-          <button onclick="clearAllData()" class="text-xs bg-rose-500/90 hover:bg-rose-600 px-2.5 py-1.5 rounded-lg transition font-medium">
-            ล้างข้อมูล
           </button>
         </div>
       </div>
@@ -146,6 +176,9 @@
       <button id="tab-btn-summary" onclick="switchTab('summary')" class="tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500">
 3. สรุป & ตรวจสลิป
       </button>
+      <button id="tab-btn-admin" onclick="switchTab('admin')" class="tab-btn hidden flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-purple-100 hover:bg-purple-500">
+4. หลังบ้าน
+      </button>
     </div>
   </header>
 
@@ -175,12 +208,19 @@
     <!-- TAB 1: MEMBERS & PAYMENT INFO -->
     <section id="tab-members" class="space-y-4">
       <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
-        <h2 class="font-semibold text-base mb-3 text-slate-800">➕ เพิ่มสมาชิก เลขบัญชี และ QR Code</h2>
+        <h2 class="font-semibold text-base mb-3 text-slate-800">➕ เพิ่มสมาชิก อีเมล เลขบัญชี และ QR Code</h2>
         <form onsubmit="addMember(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อสมาชิก *</label>
-            <input id="member-name" type="text" required placeholder="เช่น บีม, ต้น, แพรว"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อสมาชิก *</label>
+              <input id="member-name" type="text" required placeholder="เช่น บีม, ต้น, แพรว"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">อีเมลสมาชิก (สำหรับทวงหนี้ & สิทธิ์แก้ไข)</label>
+              <input id="member-email" type="email" placeholder="เช่น beam@gmail.com"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm" />
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -220,7 +260,10 @@
       </div>
 
       <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
-        <h2 class="font-semibold text-base mb-3 text-slate-800">รายชื่อสมาชิกทั้งหมด</h2>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-base text-slate-800">รายชื่อสมาชิกทั้งหมด</h2>
+          <span class="text-[11px] text-slate-400">แก้ไข/ลบได้เฉพาะข้อมูลของตัวเอง</span>
+        </div>
         <div id="members-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
     </section>
@@ -274,7 +317,10 @@
       </div>
 
       <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
-        <h2 class="font-semibold text-base mb-3 text-slate-800">รายการค่าใช้จ่ายที่บันทึกแล้ว</h2>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-base text-slate-800">รายการค่าใช้จ่ายที่บันทึกแล้ว</h2>
+          <span class="text-[11px] text-slate-400">ลบได้เฉพาะรายการที่คุณเพิ่มเอง</span>
+        </div>
         <div id="expenses-list" class="space-y-2.5"></div>
       </div>
     </section>
@@ -290,13 +336,53 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="font-semibold text-base text-slate-800">💸 โอนเคลียร์หนี้ & ตรวจสอบสลิป</h2>
-            <p class="text-xs text-slate-500">ดูรายละเอียดค่าใช้จ่าย → คัดลอกเลขบัญชี → เปิดแอปธนาคาร → แนบสลิป</p>
+            <p class="text-xs text-slate-500">ดูรายละเอียด → คัดลอกเลขบัญชี → ทวงหนี้ทางเมล → แนบสลิป</p>
           </div>
           <button onclick="copySummaryText()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-medium transition shadow-sm">
             📋 คัดลอกสรุปส่ง LINE
           </button>
         </div>
         <div id="settlements-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN PANEL (?me-11 only) -->
+    <section id="tab-admin" class="hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 shadow-sm border-2 border-purple-200 bg-purple-50/40 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-base text-purple-900">🛡️ แผงควบคุมหลังบ้าน (?me-11)</h2>
+          <span class="text-[11px] bg-purple-600 text-white px-2.5 py-0.5 rounded-full font-semibold">สิทธิ์แอดมินเต็มระบบ</span>
+        </div>
+        <p class="text-xs text-purple-800">
+          ในโหมดนี้คุณสามารถ <strong>แก้ไข/ลบข้อมูลสมาชิก รายจ่าย และสลิปของทุกคน</strong> ได้ทั้งหมด รวมถึงจัดการลบห้องและล้างข้อมูลด้านล่างครับ
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <button onclick="clearAllData()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-3 px-4 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2">
+            🧹 ล้างข้อมูลทั้งหมดในห้องนี้
+          </button>
+          <button onclick="deleteCurrentRoomFromAdmin()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2">
+            🗑️ ลบห้องปัจจุบันทิ้งถาวร
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-base text-slate-800">👥 รายชื่ออีเมลที่เข้ามาใช้งานห้องนี้</h2>
+          <button onclick="loadVisitors()" class="text-xs text-sky-600 hover:underline font-medium">🔄 รีเฟรช</button>
+        </div>
+        <div id="admin-visitors-list" class="space-y-2 text-xs text-slate-600">
+          <div class="text-center py-4 text-slate-400">กำลังโหลดข้อมูล...</div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-base text-slate-800">🏠 จัดการห้องทั้งหมดในระบบ</h2>
+          <button onclick="loadAdminRooms()" class="text-xs text-sky-600 hover:underline font-medium">🔄 รีเฟรช</button>
+        </div>
+        <div id="admin-rooms-list" class="space-y-2"></div>
       </div>
     </section>
 
@@ -377,18 +463,26 @@
     };
 
     const RECENT_ROOMS_KEY = 'trip_splitter_recent_rooms_v1';
+    const USER_EMAIL_KEY = 'trip_splitter_user_email_v1';
+    const USER_NAME_KEY = 'trip_splitter_user_name_v1';
+
     const urlParams = new URLSearchParams(window.location.search);
+    const IS_ADMIN = urlParams.has('me-11') || window.location.search.includes('me-11');
     const rawTripParam = urlParams.get('trip');
     const TRIP_ID = rawTripParam
       ? rawTripParam.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40)
       : '';
     const LOCAL_KEY = `trip_splitter_v6_${TRIP_ID || 'none'}`;
 
+    let currentUserEmail = (localStorage.getItem(USER_EMAIL_KEY) || '').trim().toLowerCase();
+    let currentUserName = (localStorage.getItem(USER_NAME_KEY) || '').trim();
     let currentRoomName = TRIP_ID;
+
     let db = null;
     let membersCol = null;
     let expensesCol = null;
     let paidCol = null;
+    let visitorsCol = null;
     let useRealtime = false;
 
     let state = {
@@ -409,6 +503,87 @@
 
     function sanitizeRoomId(raw) {
       return String(raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+    }
+
+    function canModifyItem(ownerEmail) {
+      if (IS_ADMIN) return true;
+      if (!currentUserEmail) return false;
+      if (!ownerEmail) return false;
+      return String(ownerEmail).trim().toLowerCase() === currentUserEmail;
+    }
+
+    // ===== EMAIL LOGIN =====
+    function updateUserUI() {
+      const pill = document.getElementById('user-email-pill');
+      if (currentUserEmail) {
+        pill.textContent = `📧 ${currentUserName || currentUserEmail}`;
+        pill.title = `ล็อกอินด้วย: ${currentUserEmail} (คลิกเพื่อเปลี่ยน)`;
+      } else {
+        pill.textContent = '📧 ยังไม่ล็อกอิน';
+      }
+
+      const memberEmailEl = document.getElementById('member-email');
+      if (memberEmailEl && !memberEmailEl.value && currentUserEmail) {
+        memberEmailEl.value = currentUserEmail;
+      }
+
+      if (IS_ADMIN) {
+        document.getElementById('admin-badge').classList.remove('hidden');
+        document.getElementById('tab-btn-admin').classList.remove('hidden');
+      }
+    }
+
+    function openEmailLogin(allowClose = false) {
+      document.getElementById('login-email-input').value = currentUserEmail || '';
+      document.getElementById('login-name-input').value = currentUserName || '';
+      const modal = document.getElementById('email-login-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      modal.dataset.allowClose = allowClose ? '1' : '0';
+    }
+
+    function closeEmailLogin() {
+      const modal = document.getElementById('email-login-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitEmailLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email-input').value.trim().toLowerCase();
+      const name = document.getElementById('login-name-input').value.trim();
+      if (!email) return;
+
+      currentUserEmail = email;
+      currentUserName = name;
+      localStorage.setItem(USER_EMAIL_KEY, email);
+      localStorage.setItem(USER_NAME_KEY, name);
+      updateUserUI();
+      closeEmailLogin();
+      showToast(`ยินดีต้อนรับ ${name || email}`);
+
+      if (TRIP_ID && visitorsCol) {
+        recordVisitor();
+      }
+      renderAll();
+      if (!TRIP_ID) {
+        openRoomLobby();
+      }
+    }
+
+    async function recordVisitor() {
+      if (!currentUserEmail || !visitorsCol) return;
+      try {
+        const docId = currentUserEmail.replace(/[^a-zA-Z0-9_-]/g, '_');
+        await visitorsCol.doc(docId).set({
+          email: currentUserEmail,
+          name: currentUserName || '',
+          isAdmin: IS_ADMIN,
+          lastSeenAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.warn('Record visitor failed:', err);
+      }
     }
 
     // ===== ROOM LOBBY HELPERS =====
@@ -442,6 +617,9 @@
       saveRecentRoom(clean);
       const url = new URL(window.location.href);
       url.searchParams.set('trip', clean);
+      if (IS_ADMIN && !url.searchParams.has('me-11')) {
+        url.searchParams.set('me-11', '');
+      }
       window.location.href = url.toString();
     }
 
@@ -476,10 +654,12 @@
                   class="text-[11px] bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 rounded-lg font-medium transition">
                   เข้า
                 </button>
-                <button type="button" onclick="deleteRoom('${escapeHTML(r.id)}', '${escapeHTML(displayName)}')" title="ลบห้องนี้ทิ้ง"
-                  class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2 py-1 rounded-lg font-medium transition">
-                  🗑️ ลบ
-                </button>
+                ${IS_ADMIN ? `
+                  <button type="button" onclick="deleteRoom('${escapeHTML(r.id)}', '${escapeHTML(displayName)}')" title="ลบห้องนี้ทิ้ง (Admin)"
+                    class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2 py-1 rounded-lg font-medium transition">
+                    🗑️ ลบ
+                  </button>
+                ` : ''}
               </div>
             </div>
           `;
@@ -490,23 +670,93 @@
       }
     }
 
+    async function loadAdminRooms() {
+      const listEl = document.getElementById('admin-rooms-list');
+      if (!listEl) return;
+      listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-3">กำลังโหลด...</div>`;
+      try {
+        ensureFirebase();
+        const snap = await db.collection('trips').get({ source: 'server' });
+        const rooms = snap.docs
+          .map(d => ({ id: d.id, ...(d.data() || {}) }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        if (!rooms.length) {
+          listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-3">ไม่มีห้องในระบบ</div>`;
+          return;
+        }
+        listEl.innerHTML = rooms.map(r => {
+          const displayName = (r.name && String(r.name).trim()) ? String(r.name).trim() : r.id;
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white">
+              <div class="min-w-0">
+                <div class="font-semibold text-sm text-slate-800 truncate">${escapeHTML(displayName)}</div>
+                <div class="text-[11px] text-slate-400">รหัสห้อง: <code>${escapeHTML(r.id)}</code> • สร้างโดย: ${escapeHTML(r.createdByEmail || '-')}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="navigateToRoom('${escapeHTML(r.id)}')" class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg font-medium">เข้า</button>
+                <button onclick="deleteRoom('${escapeHTML(r.id)}', '${escapeHTML(displayName)}')" class="text-xs bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg font-medium">🗑️ ลบ</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        listEl.innerHTML = `<div class="text-xs text-rose-600 text-center py-3">โหลดไม่สำเร็จ</div>`;
+      }
+    }
+
+    async function loadVisitors() {
+      const el = document.getElementById('admin-visitors-list');
+      if (!el || !visitorsCol) return;
+      el.innerHTML = `<div class="text-center py-3 text-slate-400">กำลังโหลด...</div>`;
+      try {
+        const snap = await visitorsCol.orderBy('lastSeenAt', 'desc').get({ source: 'server' });
+        if (snap.empty) {
+          el.innerHTML = `<div class="text-center py-3 text-slate-400">ยังไม่มีข้อมูลผู้เข้าใช้งาน</div>`;
+          return;
+        }
+        el.innerHTML = snap.docs.map(d => {
+          const v = d.data() || {};
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-800 truncate">
+                  ${escapeHTML(v.name || v.email)} ${v.isAdmin ? '<span class="text-[10px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full">Admin</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHTML(v.email || '-')}</div>
+              </div>
+              <div class="text-[10px] text-slate-400 shrink-0">${fmtTime(v.lastSeenAt)}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        el.innerHTML = `<div class="text-center py-3 text-rose-600">โหลดรายชื่อไม่สำเร็จ</div>`;
+      }
+    }
+
     async function deleteRoom(roomId, displayName) {
+      if (!IS_ADMIN) {
+        showToast('เฉพาะหลังบ้าน (?me-11) เท่านั้นที่ลบห้องได้');
+        return;
+      }
       const label = displayName || roomId;
       if (!confirm(`⚠️ ยืนยันการลบห้อง "${label}"?\nข้อมูลสมาชิก รายจ่าย และสลิปทั้งหมดในห้องนี้จะถูกลบถาวร!`)) return;
 
       try {
         ensureFirebase();
         const tripRef = db.collection('trips').doc(roomId);
-        const [mSnap, eSnap, pSnap] = await Promise.all([
+        const [mSnap, eSnap, pSnap, vSnap] = await Promise.all([
           tripRef.collection('members').get(),
           tripRef.collection('expenses').get(),
-          tripRef.collection('paid').get()
+          tripRef.collection('paid').get(),
+          tripRef.collection('visitors').get()
         ]);
 
         const batch = db.batch();
         mSnap.docs.forEach(d => batch.delete(d.ref));
         eSnap.docs.forEach(d => batch.delete(d.ref));
         pSnap.docs.forEach(d => batch.delete(d.ref));
+        vSnap.docs.forEach(d => batch.delete(d.ref));
         batch.delete(tripRef);
         await batch.commit();
 
@@ -522,10 +772,19 @@
           return;
         }
         await loadExistingRooms();
+        await loadAdminRooms();
       } catch (err) {
         console.error('Delete room error:', err);
         showToast('ลบห้องไม่สำเร็จ: ' + (err?.message || err));
       }
+    }
+
+    function deleteCurrentRoomFromAdmin() {
+      if (!TRIP_ID) {
+        showToast('ยังไม่ได้เข้าห้อง');
+        return;
+      }
+      deleteRoom(TRIP_ID, currentRoomName);
     }
 
     function openRoomLobby() {
@@ -580,6 +839,7 @@
 
           await tripRef.set({
             name: roomName,
+            createdByEmail: currentUserEmail || '',
             createdAt: Date.now()
           });
           btn.disabled = false;
@@ -718,7 +978,37 @@
       }
       const url = new URL(window.location.href);
       url.searchParams.set('trip', TRIP_ID);
+      url.searchParams.delete('me-11');
       copyText(url.toString(), 'คัดลอกลิงก์ชวนเพื่อนแล้ว! ส่งเข้า LINE ได้เลย');
+    }
+
+    function sendDebtReminderEmail(toEmail, fromName, toName, amount, bank, account, roomName, itemsText) {
+      if (!toEmail) {
+        alert(`ยังไม่มีอีเมลของ "${fromName}"\nกรุณาเพิ่มอีเมลให้สมาชิกในแท็บ "1. สมาชิก" ก่อนนะครับ`);
+        return;
+      }
+      const inviteUrl = new URL(window.location.href);
+      inviteUrl.searchParams.set('trip', TRIP_ID);
+      inviteUrl.searchParams.delete('me-11');
+
+      const subject = `[หารเงิน] แจ้งยอดค้างโอน ${fmt(amount)} บาท (${roomName})`;
+      const accLine = (bank || account) ? `${bank || 'บัญชี'}: ${account || '-'}` : '(ดู QR Code ในลิงก์ห้อง)';
+      const body = [
+        `สวัสดีครับ ${fromName}`,
+        ``,
+        `แจ้งยอดค้างชำระจากห้อง "${roomName}"`,
+        `จำนวนเงินที่ต้องโอนให้ ${toName}: ${fmt(amount)} บาท`,
+        `ช่องทางการโอน: ${accLine}`,
+        ``,
+        itemsText ? `รายละเอียดรายการที่ร่วมจ่าย:\n${itemsText}\n` : '',
+        `เปิดดูรายละเอียดและแนบสลิปได้ที่นี่:`,
+        inviteUrl.toString(),
+        ``,
+        `ขอบคุณครับ 🙏`
+      ].join('\n');
+
+      const mailto = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailto;
     }
 
     function saveLocal() {
@@ -740,10 +1030,19 @@
     }
 
     async function initRealtime() {
+      updateUserUI();
+
+      // ให้กรอกอีเมลก่อนเข้าใช้งาน (ยกเว้นโหมดหลังบ้านที่เปิดมาจัดการด่วน)
+      if (!currentUserEmail && !IS_ADMIN) {
+        openEmailLogin(false);
+      }
+
       if (!TRIP_ID) {
         document.getElementById('trip-room-label').textContent = 'ยังไม่ได้เลือกห้อง';
         setSyncBadge('syncing', '🏠 กรุณาเลือกห้อง');
-        openRoomLobby();
+        if (currentUserEmail || IS_ADMIN) {
+          openRoomLobby();
+        }
         renderAll();
         return;
       }
@@ -775,7 +1074,12 @@
         membersCol = tripDoc.collection('members');
         expensesCol = tripDoc.collection('expenses');
         paidCol = tripDoc.collection('paid');
+        visitorsCol = tripDoc.collection('visitors');
         useRealtime = true;
+
+        if (currentUserEmail) {
+          recordVisitor();
+        }
 
         membersCol.orderBy('createdAt', 'asc').onSnapshot({ includeMetadataChanges: true }, (snap) => {
           state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -875,15 +1179,28 @@
     }
 
     function switchTab(tab) {
-      ['members', 'expenses', 'summary'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      const tabs = ['members', 'expenses', 'summary'];
+      if (IS_ADMIN) tabs.push('admin');
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-btn-${t}`);
+        if (!btn) return;
         if (t === tab) {
-          btn.className = 'tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition bg-sky-50 text-sky-700';
+          btn.className = t === 'admin'
+            ? 'tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition bg-purple-50 text-purple-800'
+            : 'tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition bg-sky-50 text-sky-700';
         } else {
-          btn.className = 'tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500';
+          btn.className = t === 'admin'
+            ? 'tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-purple-100 hover:bg-purple-500'
+            : 'tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500';
         }
       });
+
+      if (tab === 'admin' && IS_ADMIN) {
+        loadVisitors();
+        loadAdminRooms();
+      }
     }
 
     function compressImage(file, maxSize = 420, quality = 0.6) {
@@ -924,11 +1241,13 @@
       e.preventDefault();
       if (!TRIP_ID) { openRoomLobby(); return; }
       const nameInput = document.getElementById('member-name');
+      const emailInput = document.getElementById('member-email');
       const bankInput = document.getElementById('member-bank');
       const accountInput = document.getElementById('member-account');
       const qrInput = document.getElementById('member-qr');
 
       const name = nameInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase() || currentUserEmail || '';
       const bank = bankInput.value.trim();
       const account = accountInput.value.trim();
       if (!name) return;
@@ -939,9 +1258,18 @@
       }
 
       const id = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const docData = { name, bank, account, qr: qrData, createdAt: Date.now() };
+      const docData = {
+        name,
+        email,
+        ownerEmail: currentUserEmail || email || '',
+        bank,
+        account,
+        qr: qrData,
+        createdAt: Date.now()
+      };
 
       nameInput.value = '';
+      emailInput.value = '';
       bankInput.value = '';
       accountInput.value = '';
       qrInput.value = '';
@@ -967,25 +1295,43 @@
     async function editMemberAccount(memberId) {
       const m = state.members.find(x => x.id === memberId);
       if (!m) return;
+      if (!canModifyItem(m.ownerEmail || m.email)) {
+        showToast('คุณแก้ไขได้เฉพาะข้อมูลของตัวเองเท่านั้น');
+        return;
+      }
+      const newEmail = prompt(`อีเมลของ ${m.name}:`, m.email || '');
+      if (newEmail === null) return;
       const newBank = prompt(`ธนาคาร / พร้อมเพย์ ของ ${m.name}:`, m.bank || '');
       if (newBank === null) return;
       const newAccount = prompt(`เลขบัญชี / เบอร์พร้อมเพย์ ของ ${m.name}:`, m.account || '');
       if (newAccount === null) return;
 
+      const patch = {
+        email: newEmail.trim().toLowerCase(),
+        bank: newBank.trim(),
+        account: newAccount.trim()
+      };
+
       if (useRealtime && membersCol) {
         try {
-          await membersCol.doc(memberId).update({ bank: newBank.trim(), account: newAccount.trim() });
-          showToast(`อัปเดตบัญชีของ "${m.name}" แล้ว`);
+          await membersCol.doc(memberId).update(patch);
+          showToast(`อัปเดตข้อมูลของ "${m.name}" แล้ว`);
         } catch (err) { handleSnapshotError(err); }
       } else {
-        m.bank = newBank.trim();
-        m.account = newAccount.trim();
+        Object.assign(m, patch);
         saveLocal();
         renderAll();
       }
     }
 
     async function updateMemberQr(memberId, input) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      if (!canModifyItem(m.ownerEmail || m.email)) {
+        showToast('คุณแก้ไขรูป QR ได้เฉพาะของตัวเองเท่านั้น');
+        input.value = '';
+        return;
+      }
       if (!input.files || !input.files[0]) return;
       try {
         const qr = await compressImage(input.files[0], 320, 0.55);
@@ -993,8 +1339,7 @@
           await membersCol.doc(memberId).update({ qr });
           showToast('อัปเดต QR ขึ้นระบบแล้ว');
         } else {
-          const m = state.members.find(x => x.id === memberId);
-          if (m) m.qr = qr;
+          m.qr = qr;
           saveLocal();
           renderAll();
         }
@@ -1006,7 +1351,12 @@
 
     async function deleteMember(id) {
       const m = state.members.find(x => x.id === id);
-      if (!m || !confirm(`ต้องการลบ "${m.name}" ใช่ไหม?`)) return;
+      if (!m) return;
+      if (!canModifyItem(m.ownerEmail || m.email)) {
+        showToast('คุณลบได้เฉพาะข้อมูลของตัวเองเท่านั้น');
+        return;
+      }
+      if (!confirm(`ต้องการลบ "${m.name}" ใช่ไหม?`)) return;
       if (useRealtime && membersCol) {
         try {
           await membersCol.doc(id).delete();
@@ -1143,7 +1493,15 @@
       }
 
       const id = 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-      const docData = { title, amount, payerId, splitIds, customAmounts, createdAt: Date.now() };
+      const docData = {
+        title,
+        amount,
+        payerId,
+        splitIds,
+        customAmounts,
+        createdByEmail: currentUserEmail || '',
+        createdAt: Date.now()
+      };
 
       document.getElementById('exp-title').value = '';
       document.getElementById('exp-amount').value = '';
@@ -1168,6 +1526,12 @@
     }
 
     async function deleteExpense(id) {
+      const exp = state.expenses.find(x => x.id === id);
+      if (!exp) return;
+      if (!canModifyItem(exp.createdByEmail)) {
+        showToast('คุณลบได้เฉพาะรายการที่คุณเป็นคนบันทึกเองเท่านั้น');
+        return;
+      }
       if (useRealtime && expensesCol) {
         try {
           await expensesCol.doc(id).delete();
@@ -1201,6 +1565,7 @@
         const record = {
           status: 'pending',
           slip: slipBase64,
+          uploadedByEmail: currentUserEmail || '',
           updatedAt: Date.now(),
           note: ''
         };
@@ -1294,10 +1659,12 @@
           class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold py-2.5 rounded-xl transition">
           ❌ สลิปไม่ถูกต้อง
         </button>
-        <button onclick="if(confirm('ต้องการลบสลิปและรีเซ็ตสถานะคู่นี้ใช่ไหม?')) resetPaymentRecord('${rawKey}')"
-          class="col-span-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium py-2 rounded-xl transition">
-          ล้างสลิป / รีเซ็ตสถานะ
-        </button>
+        ${IS_ADMIN ? `
+          <button onclick="if(confirm('ต้องการลบสลิปและรีเซ็ตสถานะคู่นี้ใช่ไหม?')) resetPaymentRecord('${rawKey}')"
+            class="col-span-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium py-2 rounded-xl transition">
+            ล้างสลิป / รีเซ็ตสถานะ (Admin)
+          </button>
+        ` : ''}
       `;
 
       const modal = document.getElementById('slip-modal');
@@ -1425,34 +1792,42 @@
     function renderMembers() {
       const list = document.getElementById('members-list');
       if (state.members.length === 0) {
-        list.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">ยังไม่มีสมาชิก เพิ่มชื่อ เลขบัญชี หรือแนบ QR Code ด้านบนได้เลย</div>`;
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">ยังไม่มีสมาชิก เพิ่มชื่อ อีเมล เลขบัญชี หรือแนบ QR Code ด้านบนได้เลย</div>`;
         return;
       }
-      list.innerHTML = state.members.map(m => `
-        <div class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white">
-          <div class="w-16 h-16 shrink-0 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden">
-            ${m.qr
-              ? `<img src="${m.qr}" onclick="openQrModal('${m.id}')" class="w-full h-full object-cover cursor-pointer hover:opacity-85 transition" />`
-              : `<span class="text-[10px] text-slate-400 text-center px-1">ไม่มี QR</span>`}
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="font-semibold text-sm text-slate-800 truncate">${escapeHTML(m.name)}</div>
-            ${(m.bank || m.account)
-              ? `<div class="text-[11px] text-slate-600 mt-0.5 truncate">${escapeHTML(m.bank || 'บัญชี')}: <span class="font-medium text-slate-800">${escapeHTML(m.account || '-')}</span></div>`
-              : `<div class="text-[11px] text-slate-400 mt-0.5">ยังไม่ได้ระบุเลขบัญชี</div>`}
-            <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1.5">
-              <button onclick="editMemberAccount('${m.id}')" class="text-[11px] text-emerald-600 hover:underline font-medium">
-                ${(m.bank || m.account) ? 'แก้ไขเลขบัญชี' : '+ เพิ่มเลขบัญชี'}
-              </button>
-              <label class="text-[11px] text-sky-600 hover:underline cursor-pointer font-medium">
-                ${m.qr ? 'เปลี่ยนรูป QR' : '+ แนบรูป QR'}
-                <input type="file" accept="image/*" class="hidden" onchange="updateMemberQr('${m.id}', this)" />
-              </label>
+      list.innerHTML = state.members.map(m => {
+        const editable = canModifyItem(m.ownerEmail || m.email);
+        return `
+          <div class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+            <div class="w-16 h-16 shrink-0 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden">
+              ${m.qr
+                ? `<img src="${m.qr}" onclick="openQrModal('${m.id}')" class="w-full h-full object-cover cursor-pointer hover:opacity-85 transition" />`
+                : `<span class="text-[10px] text-slate-400 text-center px-1">ไม่มี QR</span>`}
             </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sm text-slate-800 truncate">${escapeHTML(m.name)}</div>
+              ${m.email
+                ? `<div class="text-[10px] text-slate-400 truncate">📧 ${escapeHTML(m.email)}</div>`
+                : `<div class="text-[10px] text-slate-300">ยังไม่ได้ระบุอีเมล</div>`}
+              ${(m.bank || m.account)
+                ? `<div class="text-[11px] text-slate-600 mt-0.5 truncate">${escapeHTML(m.bank || 'บัญชี')}: <span class="font-medium text-slate-800">${escapeHTML(m.account || '-')}</span></div>`
+                : `<div class="text-[11px] text-slate-400 mt-0.5">ยังไม่ได้ระบุเลขบัญชี</div>`}
+              ${editable ? `
+                <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1.5">
+                  <button onclick="editMemberAccount('${m.id}')" class="text-[11px] text-emerald-600 hover:underline font-medium">
+                    แก้ไขข้อมูล/บัญชี
+                  </button>
+                  <label class="text-[11px] text-sky-600 hover:underline cursor-pointer font-medium">
+                    ${m.qr ? 'เปลี่ยนรูป QR' : '+ แนบรูป QR'}
+                    <input type="file" accept="image/*" class="hidden" onchange="updateMemberQr('${m.id}', this)" />
+                  </label>
+                </div>
+              ` : `<div class="text-[10px] text-slate-400 mt-1.5">🔒 แก้ไขได้เฉพาะเจ้าของ/หลังบ้าน</div>`}
+            </div>
+            ${editable ? `<button onclick="deleteMember('${m.id}')" class="text-slate-400 hover:text-rose-500 p-1 text-sm" title="ลบสมาชิก">🗑️</button>` : ''}
           </div>
-          <button onclick="deleteMember('${m.id}')" class="text-slate-400 hover:text-rose-500 p-1 text-sm">🗑️</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderExpenseForm() {
@@ -1512,6 +1887,7 @@
         const hasCustom = exp.customAmounts && Object.keys(exp.customAmounts).length > 0;
         const shares = getExpenseShares(exp, validIds);
         const splitIds = Object.keys(shares);
+        const canDel = canModifyItem(exp.createdByEmail);
         const detailLine = hasCustom
           ? splitIds.map(id => `${escapeHTML(memberMap[id] || '?')} ${fmt(shares[id])}`).join(' • ')
           : `หาร ${splitIds.length} คน (คนละ ${fmt((Number(exp.amount) || 0) / Math.max(splitIds.length, 1))} ฿) • ${splitIds.map(id => escapeHTML(memberMap[id] || '?')).join(', ')}`;
@@ -1528,7 +1904,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="font-bold text-sm text-slate-800">${fmt(exp.amount)} ฿</span>
-              <button onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-500 p-1 text-sm">🗑️</button>
+              ${canDel ? `<button onclick="deleteExpense('${exp.id}')" class="text-slate-400 hover:text-rose-500 p-1 text-sm" title="ลบรายการ">🗑️</button>` : ''}
             </div>
           </div>
         `;
@@ -1552,8 +1928,7 @@
           const val = shares[memberId];
           totalShare += val;
           const payerName = memberMap[exp.payerId]?.name || 'ไม่ทราบ';
-          const isSelfPaid = exp.payerId === memberId;
-          items.push({ title: exp.title, val, payerName, isSelfPaid });
+          items.push({ title: exp.title, val, payerName });
         }
       });
       return { items, totalShare };
@@ -1593,6 +1968,7 @@
         setList.innerHTML = `<div class="text-center py-8 text-sm text-emerald-600 font-medium">🎉 ไม่มีรายการค้างโอน หรือยังไม่ได้เพิ่มรายจ่าย</div>`;
       } else {
         setList.innerHTML = transfers.map((t, idx) => {
+          const debtor = memberMap[t.fromId];
           const receiver = memberMap[t.toId];
           const rawKey = `${t.fromId}_${t.toId}_${t.amount.toFixed(2)}`;
           const rec = state.paidRecords[makePaidDocId(rawKey)];
@@ -1613,6 +1989,10 @@
               `).join('')
             : `<li class="text-[11px] text-slate-400">ไม่มีรายการรายจ่าย</li>`;
 
+          const itemsPlainText = breakdown.items
+            .map(it => `- ${it.title}: ${fmt(it.val)} บาท`)
+            .join('\n');
+
           const cardStyle = status === 'verified'
             ? 'bg-emerald-50/70 border-emerald-300'
             : status === 'pending'
@@ -1629,6 +2009,8 @@
                 ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-semibold">❌ สลิปไม่ผ่าน</span>`
                 : `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-medium">ยังไม่โอน</span>`;
 
+          const safeItemsArg = escapeHTML(itemsPlainText).replace(/\n/g, '\\n');
+
           return `
             <div class="p-4 rounded-2xl border transition ${cardStyle}">
               <div class="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -1641,20 +2023,26 @@
                   </div>
                   <div class="text-2xl font-bold text-sky-700 mt-1">${fmt(t.amount)} <span class="text-sm font-normal text-slate-500">บาท</span></div>
 
-                  <div class="mt-2">
+                  <div class="mt-2 flex flex-wrap items-center gap-2">
                     <button type="button" onclick="toggleTransferDetails('${detailId}', this)"
                       class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg font-medium transition">
                       📋 ดูรายละเอียดค่าใช้จ่าย
                     </button>
-                    <div id="${detailId}" class="hidden mt-2 bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
-                      <div class="text-[11px] font-semibold text-slate-700">
-                        รายการที่ <span class="text-rose-600">${escapeHTML(t.fromName)}</span> ต้องร่วมจ่าย:
-                      </div>
-                      <ul class="divide-y divide-slate-100">${detailRows}</ul>
-                      <div class="pt-1.5 border-t border-slate-200 text-[11px] text-slate-600 flex flex-wrap justify-between gap-1">
-                        <span>รวมส่วนของ ${escapeHTML(t.fromName)}: <strong>${fmt(breakdown.totalShare)} ฿</strong></span>
-                        ${fromPaid > 0.009 ? `<span class="text-emerald-700">ออกก่อนไปแล้ว: <strong>-${fmt(fromPaid)} ฿</strong></span>` : ''}
-                      </div>
+                    <button type="button"
+                      onclick="sendDebtReminderEmail('${escapeHTML(debtor?.email || '')}', '${escapeHTML(t.fromName)}', '${escapeHTML(t.toName)}', ${t.amount}, '${escapeHTML(receiver?.bank || '')}', '${escapeHTML(receiver?.account || '')}', '${escapeHTML(currentRoomName)}', '${safeItemsArg}')"
+                      class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg font-semibold transition">
+                      📧 ทวงหนี้ทางเมล
+                    </button>
+                  </div>
+
+                  <div id="${detailId}" class="hidden mt-2 bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
+                    <div class="text-[11px] font-semibold text-slate-700">
+                      รายการที่ <span class="text-rose-600">${escapeHTML(t.fromName)}</span> ต้องร่วมจ่าย:
+                    </div>
+                    <ul class="divide-y divide-slate-100">${detailRows}</ul>
+                    <div class="pt-1.5 border-t border-slate-200 text-[11px] text-slate-600 flex flex-wrap justify-between gap-1">
+                      <span>รวมส่วนของ ${escapeHTML(t.fromName)}: <strong>${fmt(breakdown.totalShare)} ฿</strong></span>
+                      ${fromPaid > 0.009 ? `<span class="text-emerald-700">ออกก่อนไปแล้ว: <strong>-${fmt(fromPaid)} ฿</strong></span>` : ''}
                     </div>
                   </div>
 
@@ -1729,15 +2117,15 @@
       if ((state.members.length || state.expenses.length) && !confirm('โหลดข้อมูลตัวอย่างจะเพิ่มลงในห้องนี้ ดำเนินการต่อไหม?')) return;
       const now = Date.now();
       const demoMembers = [
-        { id: 'd1', name: 'บีม', bank: 'กสิกรไทย (KBank)', account: '123-4-56789-0', qr: makeSampleQR('BEAM', '#0284c7'), createdAt: now },
-        { id: 'd2', name: 'ต้น', bank: 'พร้อมเพย์', account: '081-234-5678', qr: makeSampleQR('TON', '#059669'), createdAt: now + 1 },
-        { id: 'd3', name: 'แพรว', bank: 'ไทยพาณิชย์ (SCB)', account: '405-6-78901-2', qr: makeSampleQR('PRAEW', '#7c3aed'), createdAt: now + 2 },
-        { id: 'd4', name: 'เจมส์', bank: 'กรุงไทย (KTB)', account: '987-6-54321-0', qr: makeSampleQR('JAMES', '#ea580c'), createdAt: now + 3 }
+        { id: 'd1', name: 'บีม', email: 'beam@example.com', ownerEmail: currentUserEmail || 'beam@example.com', bank: 'กสิกรไทย (KBank)', account: '123-4-56789-0', qr: makeSampleQR('BEAM', '#0284c7'), createdAt: now },
+        { id: 'd2', name: 'ต้น', email: 'ton@example.com', ownerEmail: currentUserEmail || 'ton@example.com', bank: 'พร้อมเพย์', account: '081-234-5678', qr: makeSampleQR('TON', '#059669'), createdAt: now + 1 },
+        { id: 'd3', name: 'แพรว', email: 'praew@example.com', ownerEmail: currentUserEmail || 'praew@example.com', bank: 'ไทยพาณิชย์ (SCB)', account: '405-6-78901-2', qr: makeSampleQR('PRAEW', '#7c3aed'), createdAt: now + 2 },
+        { id: 'd4', name: 'เจมส์', email: 'james@example.com', ownerEmail: currentUserEmail || 'james@example.com', bank: 'กรุงไทย (KTB)', account: '987-6-54321-0', qr: makeSampleQR('JAMES', '#ea580c'), createdAt: now + 3 }
       ];
       const demoExpenses = [
-        { id: 'e1', title: 'ค่าที่พัก 1 คืน', amount: 2400, payerId: 'd1', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: {}, createdAt: now },
-        { id: 'e2', title: 'ค่าหมูกระทะ (เจมส์ไม่กินเบียร์)', amount: 1200, payerId: 'd2', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: { d4: 150 }, createdAt: now + 1 },
-        { id: 'e3', title: 'ค่าน้ำมันรถ', amount: 600, payerId: 'd3', splitIds: ['d1', 'd3', 'd4'], customAmounts: {}, createdAt: now + 2 }
+        { id: 'e1', title: 'ค่าที่พัก 1 คืน', amount: 2400, payerId: 'd1', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: {}, createdByEmail: currentUserEmail || '', createdAt: now },
+        { id: 'e2', title: 'ค่าหมูกระทะ (เจมส์ไม่กินเบียร์)', amount: 1200, payerId: 'd2', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: { d4: 150 }, createdByEmail: currentUserEmail || '', createdAt: now + 1 },
+        { id: 'e3', title: 'ค่าน้ำมันรถ', amount: 600, payerId: 'd3', splitIds: ['d1', 'd3', 'd4'], customAmounts: {}, createdByEmail: currentUserEmail || '', createdAt: now + 2 }
       ];
 
       if (useRealtime && membersCol) {
@@ -1758,8 +2146,12 @@
     }
 
     async function clearAllData() {
+      if (!IS_ADMIN) {
+        showToast('เฉพาะหลังบ้าน (?me-11) เท่านั้นที่ล้างข้อมูลได้');
+        return;
+      }
       if (!TRIP_ID) { openRoomLobby(); return; }
-      const pin = prompt('⚠️ เพื่อยืนยันการล้างข้อมูลทั้งหมดในห้องทริปนี้ กรุณากรอกรหัส 1234:', '');
+      const pin = prompt('⚠️ เพื่อยืนยันการล้างข้อมูลทั้งหมดในห้องนี้ กรุณากรอกรหัส 1234:', '');
       if (pin === null) return;
       if (pin.trim() !== '1234') {
         alert('❌ รหัสไม่ถูกต้อง ยกเลิกการล้างข้อมูล');
