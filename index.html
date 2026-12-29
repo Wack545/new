@@ -25,7 +25,7 @@
     <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 my-auto">
       <div class="text-center space-y-1">
         <div class="text-4xl">🧳</div>
-        <h2 class="text-xl font-bold text-slate-800">ยินดีต้อนรับสู่ หาร</h2>
+        <h2 class="text-xl font-bold text-slate-800">ยินดีต้อนรับสู่ หารเงิน</h2>
         <p class="text-xs text-slate-500">กรอกรหัสห้องเดิมเพื่อเข้าร่วม เลือกห้องที่มีอยู่ หรือสร้างห้องใหม่</p>
       </div>
 
@@ -97,7 +97,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg sm:text-xl font-bold flex items-center gap-1.5">
-              <span>🧳</span> หารค่าทริป & ตรวจสลิป
+              <span>💸</span> หารเงิน
             </h1>
             <span id="sync-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 font-semibold">
               🟡 กำลังเชื่อมต่อ...
@@ -290,7 +290,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="font-semibold text-base text-slate-800">💸 โอนเคลียร์หนี้ & ตรวจสอบสลิป</h2>
-            <p class="text-xs text-slate-500">คัดลอกเลขบัญชี → เปิดแอปธนาคาร → โอนแล้วแนบสลิปได้เลย</p>
+            <p class="text-xs text-slate-500">ดูรายละเอียดค่าใช้จ่าย → คัดลอกเลขบัญชี → เปิดแอปธนาคาร → แนบสลิป</p>
           </div>
           <button onclick="copySummaryText()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-medium transition shadow-sm">
             📋 คัดลอกสรุปส่ง LINE
@@ -320,7 +320,7 @@
     </div>
   </div>
 
-  <!-- Bank App Picker Modal (Step 2: Deep Link) -->
+  <!-- Bank App Picker Modal -->
   <div id="bank-modal" onclick="closeBankModal()" class="fixed inset-0 bg-slate-900/75 hidden items-center justify-center p-4 z-50">
     <div onclick="event.stopPropagation()" class="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
@@ -397,7 +397,6 @@
       paidRecords: {}
     };
 
-    // ===== FIREBASE HELPER =====
     function ensureFirebase() {
       if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
@@ -595,7 +594,6 @@
         return;
       }
 
-      // Join mode (code only)
       if (!roomId) {
         joinErrEl.textContent = 'กรุณากรอกรหัสห้องที่ต้องการเข้า';
         joinErrEl.classList.remove('hidden');
@@ -1392,7 +1390,7 @@
       const { transfers } = calculateSettlements();
       const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
       const total = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      let text = `สรุปยอดหารค่าทริป (${currentRoomName})\nยอดใช้จ่ายรวม: ${fmt(total)} บาท\n`;
+      let text = `สรุปยอดหารเงิน (${currentRoomName})\nยอดใช้จ่ายรวม: ${fmt(total)} บาท\n`;
       if (transfers.length === 0) {
         text += `\nเคลียร์กันครบแล้ว ไม่มียอดค้างโอน 🎉`;
       } else {
@@ -1537,9 +1535,34 @@
       }).join('');
     }
 
+    function toggleTransferDetails(detailId, btn) {
+      const el = document.getElementById(detailId);
+      if (!el) return;
+      const isHidden = el.classList.contains('hidden');
+      el.classList.toggle('hidden', !isHidden);
+      btn.textContent = isHidden ? '▲ ซ่อนรายละเอียดค่าใช้จ่าย' : '📋 ดูรายละเอียดค่าใช้จ่าย';
+    }
+
+    function buildPersonExpenseBreakdown(memberId, validIds, memberMap) {
+      const items = [];
+      let totalShare = 0;
+      state.expenses.forEach(exp => {
+        const shares = getExpenseShares(exp, validIds);
+        if (shares[memberId] !== undefined && shares[memberId] > 0.009) {
+          const val = shares[memberId];
+          totalShare += val;
+          const payerName = memberMap[exp.payerId]?.name || 'ไม่ทราบ';
+          const isSelfPaid = exp.payerId === memberId;
+          items.push({ title: exp.title, val, payerName, isSelfPaid });
+        }
+      });
+      return { items, totalShare };
+    }
+
     function renderSummary() {
       const { paid, owed, net, transfers } = calculateSettlements();
       const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
+      const validIds = new Set(state.members.map(m => m.id));
 
       const balList = document.getElementById('balances-list');
       if (state.members.length === 0) {
@@ -1569,7 +1592,7 @@
       if (transfers.length === 0) {
         setList.innerHTML = `<div class="text-center py-8 text-sm text-emerald-600 font-medium">🎉 ไม่มีรายการค้างโอน หรือยังไม่ได้เพิ่มรายจ่าย</div>`;
       } else {
-        setList.innerHTML = transfers.map(t => {
+        setList.innerHTML = transfers.map((t, idx) => {
           const receiver = memberMap[t.toId];
           const rawKey = `${t.fromId}_${t.toId}_${t.amount.toFixed(2)}`;
           const rec = state.paidRecords[makePaidDocId(rawKey)];
@@ -1577,6 +1600,18 @@
           const hasAccount = receiver && (receiver.bank || receiver.account);
           const safeFileName = (t.toName || 'qr').replace(/[^a-zA-Z0-9ก-๙_-]/g, '_');
           const qrExt = receiver && receiver.qr && receiver.qr.startsWith('data:image/svg') ? 'svg' : 'jpg';
+          const detailId = `transfer-detail-${idx}`;
+
+          const breakdown = buildPersonExpenseBreakdown(t.fromId, validIds, memberMap);
+          const fromPaid = paid[t.fromId] || 0;
+          const detailRows = breakdown.items.length
+            ? breakdown.items.map(it => `
+                <li class="flex items-center justify-between gap-2 text-[11px] text-slate-700 py-1 border-b border-slate-100 last:border-b-0">
+                  <span class="truncate">• ${escapeHTML(it.title)} <span class="text-slate-400">(${escapeHTML(it.payerName)} จ่ายก่อน)</span></span>
+                  <span class="font-semibold shrink-0">${fmt(it.val)} ฿</span>
+                </li>
+              `).join('')
+            : `<li class="text-[11px] text-slate-400">ไม่มีรายการรายจ่าย</li>`;
 
           const cardStyle = status === 'verified'
             ? 'bg-emerald-50/70 border-emerald-300'
@@ -1605,6 +1640,23 @@
                     ${statusBadge}
                   </div>
                   <div class="text-2xl font-bold text-sky-700 mt-1">${fmt(t.amount)} <span class="text-sm font-normal text-slate-500">บาท</span></div>
+
+                  <div class="mt-2">
+                    <button type="button" onclick="toggleTransferDetails('${detailId}', this)"
+                      class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg font-medium transition">
+                      📋 ดูรายละเอียดค่าใช้จ่าย
+                    </button>
+                    <div id="${detailId}" class="hidden mt-2 bg-white border border-slate-200 rounded-xl p-3 space-y-1.5">
+                      <div class="text-[11px] font-semibold text-slate-700">
+                        รายการที่ <span class="text-rose-600">${escapeHTML(t.fromName)}</span> ต้องร่วมจ่าย:
+                      </div>
+                      <ul class="divide-y divide-slate-100">${detailRows}</ul>
+                      <div class="pt-1.5 border-t border-slate-200 text-[11px] text-slate-600 flex flex-wrap justify-between gap-1">
+                        <span>รวมส่วนของ ${escapeHTML(t.fromName)}: <strong>${fmt(breakdown.totalShare)} ฿</strong></span>
+                        ${fromPaid > 0.009 ? `<span class="text-emerald-700">ออกก่อนไปแล้ว: <strong>-${fmt(fromPaid)} ฿</strong></span>` : ''}
+                      </div>
+                    </div>
+                  </div>
 
                   ${hasAccount ? `
                     <div class="mt-2 inline-flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
