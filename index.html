@@ -398,7 +398,7 @@
           try { firebase.analytics(); } catch (e) {}
         }
 
-        // เชื่อมต่อเซิร์ฟเวอร์โดยตรง ไม่เปิด enablePersistence เพื่อให้สถานะจริงและไม่ค้างในแคช
+        // เชื่อมต่อเซิร์ฟเวอร์ Firestore โดยตรง (ตัด enablePersistence ออกแล้ว)
         db = firebase.firestore();
 
         const tripDoc = db.collection('trips').doc(TRIP_ID);
