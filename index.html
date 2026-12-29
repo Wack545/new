@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>หารค่าทริป & เคลียร์หนี้อัตโนมัติ (Fast & Real-time)</title>
+  <title>หารค่าทริป & ตรวจสลิปอัตโนมัติ (Real-time)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -13,8 +13,8 @@
       min-height: 100vh;
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
     }
   </style>
 </head>
@@ -22,28 +22,40 @@
 
   <!-- Header -->
   <header class="bg-sky-600 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-lg sm:text-xl font-bold flex items-center gap-1.5">
-            <span>🧳</span> หารค่าทริป & เคลียร์หนี้
-          </h1>
-          <span id="sync-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 font-semibold">
-            🟡 กำลังเชื่อมต่อ...
-          </span>
+    <div class="max-w-3xl mx-auto px-4 py-3 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold flex items-center gap-1.5">
+              <span>🧳</span> หารค่าทริป & ตรวจสลิป
+            </h1>
+            <span id="sync-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 font-semibold">
+              🟡 กำลังเชื่อมต่อ...
+            </span>
+          </div>
+          <p id="welcome-banner" class="text-xs text-sky-100 font-medium mt-0.5">Welcome</p>
         </div>
-        <p id="welcome-banner" class="text-xs text-sky-100 font-medium mt-0.5">Welcome</p>
-        <p class="text-[11px] text-sky-100 mt-0.5">
-          รหัสทริป: <strong id="trip-room-label" class="underline cursor-pointer" onclick="changeTripRoom()" title="กดเพื่อเปลี่ยนหรือสร้างห้องทริปใหม่">default</strong>
-          • <button onclick="copyInviteLink()" class="underline hover:text-white font-medium">คัดลอกลิงก์ชวนเพื่อน</button>
-        </p>
+        <div class="flex gap-1.5">
+          <button onclick="loadDemoData()" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-lg transition font-medium">
+            ตัวอย่าง
+          </button>
+          <button onclick="clearAllData()" class="text-xs bg-rose-500/90 hover:bg-rose-600 px-2.5 py-1.5 rounded-lg transition font-medium">
+            ล้างข้อมูล
+          </button>
+        </div>
       </div>
-      <div class="flex gap-1.5">
-        <button onclick="loadDemoData()" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1.5 rounded-lg transition font-medium">
-          ตัวอย่าง
-        </button>
-        <button onclick="clearAllData()" class="text-xs bg-rose-500/90 hover:bg-rose-600 px-2.5 py-1.5 rounded-lg transition font-medium">
-          ล้างข้อมูล
+
+      <!-- Quick Trip Room Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-sky-700/60 px-3 py-2 rounded-xl text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-sky-100">รหัสทริป:</span>
+          <strong id="trip-room-label" class="bg-white/20 px-2 py-0.5 rounded-md truncate max-w-[140px]">default</strong>
+          <button onclick="changeTripRoom()" class="bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-md font-medium transition">
+            เปลี่ยนห้อง
+          </button>
+        </div>
+        <button onclick="copyInviteLink()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg font-semibold transition shadow-sm shrink-0">
+          🔗 คัดลอกลิงก์ชวนเพื่อน
         </button>
       </div>
     </div>
@@ -57,7 +69,7 @@
         2. รายจ่าย (<span id="count-expenses">0</span>)
       </button>
       <button id="tab-btn-summary" onclick="switchTab('summary')" class="tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500">
-        3. สรุปยอดโอน
+        3. สรุป & ตรวจสลิป
       </button>
     </div>
   </header>
@@ -192,7 +204,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: SUMMARY & SETTLEMENT -->
+    <!-- TAB 3: SUMMARY & SLIP VERIFICATION -->
     <section id="tab-summary" class="hidden space-y-4">
       <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
         <h2 class="font-semibold text-base mb-3 text-slate-800">📊 สรุปยอดสุทธิรายบุคคล (หลังหักลบ)</h2>
@@ -202,8 +214,8 @@
       <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="font-semibold text-base text-slate-800">💸 รายการโอนเพื่อเคลียร์หนี้ (น้อยที่สุด)</h2>
-            <p class="text-xs text-slate-500">กดที่รูป QR เพื่อขยายใหญ่ หรือกดคัดลอกเลขบัญชีได้ทันที</p>
+            <h2 class="font-semibold text-base text-slate-800">💸 โอนเคลียร์หนี้ & ตรวจสอบสลิป</h2>
+            <p class="text-xs text-slate-500">ผู้โอนแนบสลิปได้ทันที → ผู้รับกดตรวจสลิปและอนุมัติเพื่อปิดยอด</p>
           </div>
           <button onclick="copySummaryText()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-medium transition shadow-sm">
             📋 คัดลอกสรุปส่ง LINE
@@ -226,6 +238,21 @@
       <div id="qr-modal-account" class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2 border border-slate-200 hidden"></div>
       <img id="qr-modal-img" src="" alt="QR Code" class="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-slate-50 mx-auto" />
       <p class="text-xs text-slate-400">แตะพื้นที่ว่างด้านนอกเพื่อปิด</p>
+    </div>
+  </div>
+
+  <!-- Slip Verification Modal -->
+  <div id="slip-modal" onclick="closeSlipModal()" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center p-4 z-50">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl p-5 max-w-md w-full shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base sm:text-lg text-slate-800">🧾 ตรวจสอบสลิปโอนเงิน</h3>
+        <button onclick="closeSlipModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="slip-modal-info" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1"></div>
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-1 overflow-hidden">
+        <img id="slip-modal-img" src="" alt="สลิปโอนเงิน" class="w-full max-h-80 object-contain mx-auto rounded-lg" />
+      </div>
+      <div id="slip-modal-actions" class="grid grid-cols-2 gap-2 pt-1"></div>
     </div>
   </div>
 
@@ -254,7 +281,7 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const TRIP_ID = (urlParams.get('trip') || 'default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'default';
-    const LOCAL_KEY = `trip_splitter_v3_${TRIP_ID}`;
+    const LOCAL_KEY = `trip_splitter_v4_${TRIP_ID}`;
 
     let db = null;
     let membersCol = null;
@@ -262,10 +289,11 @@
     let paidCol = null;
     let useRealtime = false;
 
+    // paidRecords[docId] = { status: 'pending' | 'verified' | 'rejected', slip: base64, updatedAt, verifiedAt, note }
     let state = {
       members: [],
       expenses: [],
-      paidKeys: {}
+      paidRecords: {}
     };
 
     function setSyncBadge(mode, text) {
@@ -293,12 +321,17 @@
       return Number(num).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function fmtTime(ts) {
+      if (!ts) return '';
+      return new Date(ts).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 2000);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
     function copyText(text, successMsg = 'คัดลอกเรียบร้อย!') {
@@ -311,11 +344,11 @@
     function copyInviteLink() {
       const url = new URL(window.location.href);
       url.searchParams.set('trip', TRIP_ID);
-      copyText(url.toString(), 'คัดลอกลิงก์ชวนเพื่อนแล้ว!');
+      copyText(url.toString(), 'คัดลอกลิงก์ชวนเพื่อนแล้ว! ส่งเข้า LINE ได้เลย');
     }
 
     function changeTripRoom() {
-      const newRoom = prompt('ตั้งชื่อ/รหัสห้องทริปใหม่ (ภาษาอังกฤษหรือตัวเลข):', TRIP_ID);
+      const newRoom = prompt('กรอกรหัสทริปที่ต้องการเข้า หรือตั้งชื่อทริปใหม่ (ภาษาอังกฤษ/ตัวเลข ไม่มีเว้นวรรค):', TRIP_ID);
       if (!newRoom) return;
       const clean = newRoom.trim().replace(/[^a-zA-Z0-9_-]/g, '');
       if (!clean) return;
@@ -325,9 +358,7 @@
     }
 
     function saveLocal() {
-      try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function loadLocal() {
@@ -337,7 +368,7 @@
           const parsed = JSON.parse(raw);
           state.members = Array.isArray(parsed.members) ? parsed.members : [];
           state.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
-          state.paidKeys = parsed.paidKeys && typeof parsed.paidKeys === 'object' ? parsed.paidKeys : {};
+          state.paidRecords = parsed.paidRecords && typeof parsed.paidRecords === 'object' ? parsed.paidRecords : {};
         }
       } catch (e) {}
     }
@@ -349,19 +380,14 @@
 
       try {
         firebase.initializeApp(firebaseConfig);
-
-        // Analytics (ไม่บล็อกการทำงาน)
         if (typeof firebase.analytics === 'function') {
           try { firebase.analytics(); } catch (e) {}
         }
 
-        // Firestore + Offline Persistence (ทำงานได้เร็วและไม่ล่มแม้เน็ตหลุด)
         db = firebase.firestore();
         try {
           await db.enablePersistence({ synchronizeTabs: true });
-        } catch (err) {
-          console.warn('Persistence warning:', err.code);
-        }
+        } catch (err) {}
 
         const tripDoc = db.collection('trips').doc(TRIP_ID);
         membersCol = tripDoc.collection('members');
@@ -369,7 +395,6 @@
         paidCol = tripDoc.collection('paid');
         useRealtime = true;
 
-        // ฟังการเปลี่ยนแปลงแยกตาม Subcollection (เร็วและไม่ทับกัน)
         membersCol.orderBy('createdAt', 'asc').onSnapshot((snap) => {
           state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           saveLocal();
@@ -394,14 +419,19 @@
         paidCol.onSnapshot((snap) => {
           const map = {};
           snap.docs.forEach(d => {
-            if (d.data()?.paid) map[d.id] = true;
+            const data = d.data() || {};
+            // รองรับข้อมูลเก่าที่มีแค่ { paid: true }
+            if (data.status) {
+              map[d.id] = data;
+            } else if (data.paid) {
+              map[d.id] = { status: 'verified', updatedAt: data.updatedAt || Date.now() };
+            }
           });
-          state.paidKeys = map;
+          state.paidRecords = map;
           saveLocal();
           renderSummary();
         }, handleSnapshotError);
 
-        // Remote Config (โหลดแบบ Async ไม่ทำให้หน้าเว็บหน่วง)
         const remoteConfig = firebase.remoteConfig();
         remoteConfig.settings.minimumFetchIntervalMillis = 3600000;
         remoteConfig.defaultConfig = { "welcome_message": "Welcome" };
@@ -412,7 +442,6 @@
             if (banner && val) banner.textContent = val;
           })
           .catch(() => {});
-
       } catch (err) {
         console.error('Firebase init error:', err);
         document.getElementById('setup-banner').classList.remove('hidden');
@@ -438,8 +467,8 @@
       });
     }
 
-    // บีบอัดรูปให้เล็กที่สุดเพื่ออัปโหลดและซิงก์เร็วมาก
-    function compressImage(file, maxSize = 320, quality = 0.6) {
+    // บีบอัดรูปให้เล็กที่สุดเพื่ออัปโหลดและซิงก์เร็ว
+    function compressImage(file, maxSize = 480, quality = 0.65) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -472,7 +501,7 @@
       });
     }
 
-    // ===== MEMBERS (บันทึกเฉพาะคนนั้น เร็วทันที) =====
+    // ===== MEMBERS =====
     async function addMember(e) {
       e.preventDefault();
       const nameInput = document.getElementById('member-name');
@@ -487,13 +516,12 @@
 
       let qrData = '';
       if (qrInput.files && qrInput.files[0]) {
-        try { qrData = await compressImage(qrInput.files[0]); } catch { showToast('อ่านไฟล์รูปไม่สำเร็จ'); }
+        try { qrData = await compressImage(qrInput.files[0], 320, 0.6); } catch { showToast('อ่านไฟล์รูปไม่สำเร็จ'); }
       }
 
       const id = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const docData = { name, bank, account, qr: qrData, createdAt: Date.now() };
 
-      // Optimistic UI: ล้างฟอร์มและแสดงผลทันทีไม่ต้องรอเซิร์ฟเวอร์
       nameInput.value = '';
       bankInput.value = '';
       accountInput.value = '';
@@ -502,11 +530,7 @@
 
       if (useRealtime && membersCol) {
         setSyncBadge('syncing', '🔵 บันทึก...');
-        membersCol.doc(id).set(docData).then(() => {
-          setSyncBadge('live', '🟢 เรียลไทม์');
-        }).catch(() => {
-          setSyncBadge('offline', '🟡 รอเน็ต');
-        });
+        membersCol.doc(id).set(docData).then(() => setSyncBadge('live', '🟢 เรียลไทม์')).catch(() => setSyncBadge('offline', '🟡 รอเน็ต'));
       } else {
         state.members.push({ id, ...docData });
         saveLocal();
@@ -514,7 +538,7 @@
       }
     }
 
-    async function editMemberAccount(memberId) {
+    function editMemberAccount(memberId) {
       const m = state.members.find(x => x.id === memberId);
       if (!m) return;
       const newBank = prompt(`ธนาคาร / พร้อมเพย์ ของ ${m.name}:`, m.bank || '');
@@ -536,7 +560,7 @@
     async function updateMemberQr(memberId, input) {
       if (!input.files || !input.files[0]) return;
       try {
-        const qr = await compressImage(input.files[0]);
+        const qr = await compressImage(input.files[0], 320, 0.6);
         showToast('อัปเดต QR แล้ว');
         if (useRealtime && membersCol) {
           membersCol.doc(memberId).update({ qr });
@@ -551,10 +575,9 @@
       }
     }
 
-    async function deleteMember(id) {
+    function deleteMember(id) {
       const m = state.members.find(x => x.id === id);
       if (!m || !confirm(`ต้องการลบ "${m.name}" ใช่ไหม?`)) return;
-
       if (useRealtime && membersCol) {
         membersCol.doc(id).delete();
       } else {
@@ -565,7 +588,7 @@
       showToast(`ลบ "${m.name}" แล้ว`);
     }
 
-    // ===== EXPENSES (ส่งแค่ข้อความรายจ่ายไม่ส่งรูป QR — เร็วระดับมิลลิวินาที) =====
+    // ===== EXPENSES =====
     function getExpenseShares(exp, validMemberIdsSet) {
       const shares = {};
       const amount = Number(exp.amount) || 0;
@@ -578,17 +601,15 @@
       validSplits.forEach(id => {
         const val = custom[id];
         if (val !== undefined && val !== null && val !== '' && !isNaN(Number(val)) && Number(val) >= 0) {
-          const num = Number(val);
-          shares[id] = num;
-          customSum += num;
+          shares[id] = Number(val);
+          customSum += Number(val);
         } else {
           autoIds.push(id);
         }
       });
 
       if (autoIds.length > 0) {
-        const remaining = Math.max(0, amount - customSum);
-        const perAuto = remaining / autoIds.length;
+        const perAuto = Math.max(0, amount - customSum) / autoIds.length;
         autoIds.forEach(id => { shares[id] = perAuto; });
       }
       return shares;
@@ -692,7 +713,6 @@
       const id = 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const docData = { title, amount, payerId, splitIds, customAmounts, createdAt: Date.now() };
 
-      // Optimistic UI: ล้างช่องทันที
       document.getElementById('exp-title').value = '';
       document.getElementById('exp-amount').value = '';
       clearCustomSplitInputs();
@@ -700,9 +720,7 @@
 
       if (useRealtime && expensesCol) {
         setSyncBadge('syncing', '🔵 บันทึก...');
-        expensesCol.doc(id).set(docData).then(() => {
-          setSyncBadge('live', '🟢 เรียลไทม์');
-        }).catch(() => setSyncBadge('offline', '🟡 รอเน็ต'));
+        expensesCol.doc(id).set(docData).then(() => setSyncBadge('live', '🟢 เรียลไทม์')).catch(() => setSyncBadge('offline', '🟡 รอเน็ต'));
       } else {
         state.expenses.push({ id, ...docData });
         saveLocal();
@@ -728,32 +746,129 @@
       updateSplitPreview();
     }
 
+    // ===== SLIP UPLOAD & VERIFICATION =====
     function makePaidDocId(key) {
       return key.replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
-    function togglePaidStatus(key) {
-      const isPaid = !state.paidKeys[makePaidDocId(key)];
-      if (useRealtime && paidCol) {
-        const docId = makePaidDocId(key);
-        if (isPaid) {
-          paidCol.doc(docId).set({ paid: true, updatedAt: Date.now() });
-        } else {
-          paidCol.doc(docId).delete();
-        }
-      } else {
-        const docId = makePaidDocId(key);
-        if (isPaid) state.paidKeys[docId] = true;
-        else delete state.paidKeys[docId];
+    async function uploadSlip(rawKey, input) {
+      if (!input.files || !input.files[0]) return;
+      showToast('กำลังย่อขนาดและอัปโหลดสลิป...');
+      try {
+        const slipBase64 = await compressImage(input.files[0], 560, 0.65);
+        const docId = makePaidDocId(rawKey);
+        const record = {
+          status: 'pending',
+          slip: slipBase64,
+          updatedAt: Date.now(),
+          note: ''
+        };
+
+        state.paidRecords[docId] = record;
         saveLocal();
         renderSummary();
+
+        if (useRealtime && paidCol) {
+          setSyncBadge('syncing', '🔵 ส่งสลิป...');
+          await paidCol.doc(docId).set(record);
+          setSyncBadge('live', '🟢 เรียลไทม์');
+        }
+        showToast('แนบสลิปแล้ว! รอผู้รับตรวจสอบ');
+      } catch (err) {
+        console.error(err);
+        showToast('อัปโหลดสลิปไม่สำเร็จ กรุณาลองใหม่');
       }
+      input.value = '';
+    }
+
+    async function setSlipStatus(rawKey, status, note = '') {
+      const docId = makePaidDocId(rawKey);
+      const existing = state.paidRecords[docId] || {};
+      const next = {
+        ...existing,
+        status,
+        note,
+        verifiedAt: status === 'verified' ? Date.now() : (existing.verifiedAt || null),
+        updatedAt: Date.now()
+      };
+
+      state.paidRecords[docId] = next;
+      saveLocal();
+      renderSummary();
+      closeSlipModal();
+
+      if (useRealtime && paidCol) {
+        setSyncBadge('syncing', '🔵 อัปเดต...');
+        await paidCol.doc(docId).set(next);
+        setSyncBadge('live', '🟢 เรียลไทม์');
+      }
+
+      if (status === 'verified') showToast('✅ ยืนยันรับเงินเรียบร้อย!');
+      else if (status === 'rejected') showToast('❌ ปฏิเสธสลิปแล้ว (แจ้งให้แนบใหม่)');
+    }
+
+    async function resetPaymentRecord(rawKey) {
+      const docId = makePaidDocId(rawKey);
+      delete state.paidRecords[docId];
+      saveLocal();
+      renderSummary();
+      closeSlipModal();
+
+      if (useRealtime && paidCol) {
+        await paidCol.doc(docId).delete();
+      }
+      showToast('ล้างสถานะการโอนแล้ว');
+    }
+
+    function openSlipModal(rawKey, fromName, toName, amount) {
+      const docId = makePaidDocId(rawKey);
+      const rec = state.paidRecords[docId];
+      if (!rec || !rec.slip) return;
+
+      const statusLabel = rec.status === 'verified'
+        ? '<span class="text-emerald-700 font-bold">✅ ยืนยันแล้ว (ได้รับเงินครบ)</span>'
+        : rec.status === 'rejected'
+          ? '<span class="text-rose-600 font-bold">❌ สลิปไม่ผ่านการตรวจสอบ</span>'
+          : '<span class="text-amber-700 font-bold">⏳ รอผู้รับตรวจสอบสลิป</span>';
+
+      document.getElementById('slip-modal-info').innerHTML = `
+        <div><strong>${escapeHTML(fromName)}</strong> ➔ <strong>${escapeHTML(toName)}</strong> • ยอด <strong>${fmt(amount)} บาท</strong></div>
+        <div>สถานะ: ${statusLabel}</div>
+        <div class="text-[11px] text-slate-400">อัปโหลดเมื่อ: ${fmtTime(rec.updatedAt)}</div>
+        ${rec.note ? `<div class="text-rose-600">หมายเหตุ: ${escapeHTML(rec.note)}</div>` : ''}
+      `;
+      document.getElementById('slip-modal-img').src = rec.slip;
+
+      const actions = document.getElementById('slip-modal-actions');
+      actions.innerHTML = `
+        <button onclick="setSlipStatus('${rawKey}', 'verified')"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+          ✅ สลิปถูกต้อง (อนุมัติ)
+        </button>
+        <button onclick="const r = prompt('เหตุผลที่ไม่ผ่าน (เช่น ยอดไม่ตรง/สลิปซ้ำ):', ''); if (r !== null) setSlipStatus('${rawKey}', 'rejected', r);"
+          class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+          ❌ สลิปไม่ถูกต้อง
+        </button>
+        <button onclick="if(confirm('ต้องการลบสลิปและรีเซ็ตสถานะคู่นี้ใช่ไหม?')) resetPaymentRecord('${rawKey}')"
+          class="col-span-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium py-2 rounded-xl transition">
+          ล้างสลิป / รีเซ็ตสถานะ
+        </button>
+      `;
+
+      const modal = document.getElementById('slip-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSlipModal() {
+      const modal = document.getElementById('slip-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function calculateSettlements() {
       const paid = {}, owed = {}, net = {};
       const validIds = new Set(state.members.map(m => m.id));
-
       state.members.forEach(m => { paid[m.id] = 0; owed[m.id] = 0; net[m.id] = 0; });
 
       state.expenses.forEach(exp => {
@@ -830,12 +945,16 @@
         text += `\nรายการโอนเงิน (หักลบแล้ว):\n`;
         transfers.forEach((t, idx) => {
           const receiver = memberMap[t.toId];
-          const key = makePaidDocId(`${t.fromId}_${t.toId}_${t.amount.toFixed(2)}`);
-          const done = state.paidKeys[key] ? ' [โอนแล้ว ✅]' : '';
+          const docId = makePaidDocId(`${t.fromId}_${t.toId}_${t.amount.toFixed(2)}`);
+          const rec = state.paidRecords[docId];
+          const st = rec?.status === 'verified' ? ' [ตรวจสลิปแล้ว ✅]'
+            : rec?.status === 'pending' ? ' [แนบสลิปแล้ว รอตรวจ ⏳]'
+            : rec?.status === 'rejected' ? ' [สลิปไม่ผ่าน ❌]'
+            : '';
           let accInfo = (receiver && (receiver.bank || receiver.account))
             ? `\n   ↳ ${receiver.bank || 'บัญชี'}: ${receiver.account || '-'}`
             : '';
-          text += `${idx + 1}. ${t.fromName} ➔ ${t.toName}: ${fmt(t.amount)} บาท${done}${accInfo}\n`;
+          text += `${idx + 1}. ${t.fromName} ➔ ${t.toName}: ${fmt(t.amount)} บาท${st}${accInfo}\n`;
         });
       }
       copyText(text, 'คัดลอกข้อความสรุปแล้ว!');
@@ -999,30 +1118,70 @@
         setList.innerHTML = transfers.map(t => {
           const receiver = memberMap[t.toId];
           const rawKey = `${t.fromId}_${t.toId}_${t.amount.toFixed(2)}`;
-          const isPaid = !!state.paidKeys[makePaidDocId(rawKey)];
+          const rec = state.paidRecords[makePaidDocId(rawKey)];
+          const status = rec ? rec.status : 'unpaid';
           const hasAccount = receiver && (receiver.bank || receiver.account);
+
+          const cardStyle = status === 'verified'
+            ? 'bg-emerald-50/70 border-emerald-300'
+            : status === 'pending'
+              ? 'bg-amber-50/60 border-amber-300'
+              : status === 'rejected'
+                ? 'bg-rose-50/60 border-rose-300'
+                : 'bg-white border-sky-200 shadow-sm';
+
+          const statusBadge = status === 'verified'
+            ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-semibold">✅ ตรวจสลิปแล้ว</span>`
+            : status === 'pending'
+              ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 font-semibold">⏳ รอตรวจสอบสลิป</span>`
+              : status === 'rejected'
+                ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-semibold">❌ สลิปไม่ผ่าน</span>`
+                : `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-medium">ยังไม่โอน</span>`;
+
           return `
-            <div class="p-4 rounded-2xl border transition ${isPaid ? 'bg-emerald-50/60 border-emerald-200 opacity-80' : 'bg-white border-sky-200 shadow-sm'}">
+            <div class="p-4 rounded-2xl border transition ${cardStyle}">
               <div class="flex flex-col sm:flex-row sm:items-center gap-4">
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-bold text-rose-600 text-base">${escapeHTML(t.fromName)}</span>
                     <span class="text-xs text-slate-400">โอนให้</span>
                     <span class="font-bold text-emerald-700 text-base">${escapeHTML(t.toName)}</span>
+                    ${statusBadge}
                   </div>
                   <div class="text-2xl font-bold text-sky-700 mt-1">${fmt(t.amount)} <span class="text-sm font-normal text-slate-500">บาท</span></div>
+
                   ${hasAccount ? `
-                    <div class="mt-2 inline-flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+                    <div class="mt-2 inline-flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
                       <span class="text-slate-500">${escapeHTML(receiver.bank || 'บัญชี')}:</span>
                       <span class="font-semibold text-slate-800 tracking-wide">${escapeHTML(receiver.account || '-')}</span>
                       ${receiver.account ? `<button onclick="copyText('${escapeHTML(receiver.account)}', 'คัดลอกเลขบัญชี ${escapeHTML(t.toName)} แล้ว!')" class="text-[11px] bg-sky-100 hover:bg-sky-200 text-sky-700 px-2 py-0.5 rounded-md font-medium">คัดลอก</button>` : ''}
                     </div>` : ''}
-                  <div class="mt-3">
-                    <button onclick="togglePaidStatus('${rawKey}')" class="text-xs px-3.5 py-1.5 rounded-full font-medium transition ${isPaid ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
-                      ${isPaid ? '✅ โอนเรียบร้อยแล้ว' : '☐ กดติ๊กว่าโอนแล้ว'}
-                    </button>
+
+                  ${status === 'rejected' && rec?.note ? `<div class="mt-1.5 text-xs text-rose-600 font-medium">เหตุผล: ${escapeHTML(rec.note)}</div>` : ''}
+
+                  <!-- ปุ่มแนบและตรวจสลิป -->
+                  <div class="mt-3 flex flex-wrap items-center gap-2">
+                    <label class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-full font-medium cursor-pointer transition shadow-sm">
+                      ${rec?.slip ? '🔄 แนบสลิปใหม่' : '📎 แนบสลิปโอนเงิน'}
+                      <input type="file" accept="image/*" class="hidden" onchange="uploadSlip('${rawKey}', this)" />
+                    </label>
+
+                    ${rec?.slip ? `
+                      <button onclick="openSlipModal('${rawKey}', '${escapeHTML(t.fromName)}', '${escapeHTML(t.toName)}', ${t.amount})"
+                        class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-3.5 py-1.5 rounded-full transition shadow-sm">
+                        🔍 ดู / ตรวจสลิป
+                      </button>
+                    ` : ''}
+
+                    ${status !== 'verified' ? `
+                      <button onclick="setSlipStatus('${rawKey}', 'verified')"
+                        class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-medium px-3 py-1.5 rounded-full transition">
+                        ✓ ยืนยันรับเงินสด
+                      </button>
+                    ` : ''}
                   </div>
                 </div>
+
                 <div class="flex sm:flex-col items-center gap-2 shrink-0">
                   ${receiver && receiver.qr
                     ? `<img src="${receiver.qr}" onclick="openQrModal('${t.toId}', '${fmt(t.amount)}')" class="w-24 h-24 object-cover rounded-xl border border-slate-200 cursor-pointer hover:scale-105 transition bg-white" />
@@ -1085,10 +1244,10 @@
         const batch = db.batch();
         state.members.forEach(m => batch.delete(membersCol.doc(m.id)));
         state.expenses.forEach(e => batch.delete(expensesCol.doc(e.id)));
-        Object.keys(state.paidKeys).forEach(k => batch.delete(paidCol.doc(k)));
+        Object.keys(state.paidRecords).forEach(k => batch.delete(paidCol.doc(k)));
         await batch.commit();
       } else {
-        state = { members: [], expenses: [], paidKeys: {} };
+        state = { members: [], expenses: [], paidRecords: {} };
         saveLocal();
         renderAll();
       }
