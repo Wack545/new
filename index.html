@@ -1613,9 +1613,15 @@
       const entries = Object.entries(shares);
 
       for (const [memberId, shareAmt] of entries) {
-        if (memberId === expDoc.payerId) continue; // ไม่ต้องทวงคนจ่ายเอง
         const m = memberMap[memberId];
-        if (!m || !m.email || shareAmt <= 0.009) continue;
+        if (memberId === expDoc.payerId) {
+          console.log('ข้ามคนจ่ายก่อน:', m?.name);
+          continue;
+        }
+        if (!m || !m.email || shareAmt <= 0.009) {
+          console.log('ข้าม (ไม่มีเมลหรือยอดเป็น 0):', m?.name, m?.email, shareAmt);
+          continue;
+        }
 
         const subject = `[หารเงิน] แจ้งรายจ่ายใหม่ "${expDoc.title}" (${currentRoomName})`;
         const body = [
@@ -1635,11 +1641,12 @@
           `ขอบคุณครับ 🙏`
         ].join('\n');
 
+        console.log('กำลังส่งเมลถึง:', m.name, m.email);
         const ok = await dispatchAutoEmail(m.email, subject, body, false);
         if (ok) sentCount++;
 
-        // เว้นจังหวะ 400ms กัน Apps Script ต่อคิวชนกัน
-        await new Promise(resolve => setTimeout(resolve, 400));
+        // เว้นจังหวะ 800ms กันคิว Apps Script ชนกัน
+        await new Promise(resolve => setTimeout(resolve, 800));
       }
 
       return sentCount;
