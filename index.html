@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>หารค่าเหล้า(Real-time)</title>
+  <title>หารเงิน (Real-time)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -168,16 +168,16 @@
     <!-- Navigation Tabs -->
     <div class="max-w-3xl mx-auto px-4 flex gap-1">
       <button id="tab-btn-members" onclick="switchTab('members')" class="tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition bg-sky-50 text-sky-700">
-1. สมาชิก (<span id="count-members">0</span>)
+        1. สมาชิก (<span id="count-members">0</span>)
       </button>
       <button id="tab-btn-expenses" onclick="switchTab('expenses')" class="tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500">
-2. รายจ่าย (<span id="count-expenses">0</span>)
+        2. รายจ่าย (<span id="count-expenses">0</span>)
       </button>
       <button id="tab-btn-summary" onclick="switchTab('summary')" class="tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-sky-100 hover:bg-sky-500">
-3. สรุป & ตรวจสลิป
+        3. สรุป & ตรวจสลิป
       </button>
       <button id="tab-btn-admin" onclick="switchTab('admin')" class="tab-btn hidden flex-1 py-2.5 text-sm font-medium rounded-t-xl transition text-purple-100 hover:bg-purple-500">
-4. หลังบ้าน
+        4. หลังบ้าน
       </button>
     </div>
   </header>
@@ -271,7 +271,8 @@
     <!-- TAB 2: EXPENSES -->
     <section id="tab-expenses" class="hidden space-y-4">
       <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
-        <h2 class="font-semibold text-base mb-3 text-slate-800">🧾 บันทึกรายจ่ายใหม่</h2>
+        <h2 class="font-semibold text-base mb-1 text-slate-800">🧾 บันทึกรายจ่ายใหม่</h2>
+        <p class="text-[11px] text-slate-500 mb-3">เมื่อบันทึกแล้ว ระบบจะส่งอีเมลทวงหนี้อัตโนมัติจาก <strong>r19610540@gmail.com</strong> ไปยังผู้ร่วมจ่ายทุกคนที่มีอีเมล</p>
         <form onsubmit="addExpense(event)" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
@@ -311,7 +312,7 @@
           </div>
 
           <button id="btn-add-expense" type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-medium py-2.5 rounded-xl text-sm transition shadow-sm">
-            เพิ่มรายการจ่าย
+            เพิ่มรายการจ่าย & แจ้งเตือนทางเมลอัตโนมัติ
           </button>
         </form>
       </div>
@@ -336,7 +337,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="font-semibold text-base text-slate-800">💸 โอนเคลียร์หนี้ & ตรวจสอบสลิป</h2>
-            <p class="text-xs text-slate-500">ดูรายละเอียด → คัดลอกเลขบัญชี → ทวงหนี้ทางเมล → แนบสลิป</p>
+            <p class="text-xs text-slate-500">ดูรายละเอียด → คัดลอกเลขบัญชี → ทวงหนี้ทางเมล (ส่งจาก r19610540@gmail.com) → แนบสลิป</p>
           </div>
           <button onclick="copySummaryText()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-medium transition shadow-sm">
             📋 คัดลอกสรุปส่ง LINE
@@ -354,7 +355,7 @@
           <span class="text-[11px] bg-purple-600 text-white px-2.5 py-0.5 rounded-full font-semibold">สิทธิ์แอดมินเต็มระบบ</span>
         </div>
         <p class="text-xs text-purple-800">
-          ในโหมดนี้คุณสามารถ <strong>แก้ไข/ลบข้อมูลสมาชิก รายจ่าย และสลิปของทุกคน</strong> ได้ทั้งหมด รวมถึงจัดการลบห้องและล้างข้อมูลด้านล่างครับ
+          ในโหมดนี้คุณสามารถ <strong>แก้ไข/ลบข้อมูลสมาชิก รายจ่าย และสลิปของทุกคน</strong> ได้ทั้งหมด รวมถึงดูว่าเมลไหนใช้ในห้องไหนพร้อมชื่อ
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -367,9 +368,20 @@
         </div>
       </div>
 
+      <!-- Global Email + Room + Name Mapping -->
+      <div class="glass-card rounded-2xl p-5 shadow-sm border border-purple-200">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-base text-slate-800">🌐 สรุปอีเมลที่ใช้ในทุกห้อง (แยกตามห้องพร้อมชื่อ)</h2>
+          <button onclick="loadAllRoomEmails()" class="text-xs text-sky-600 hover:underline font-medium">🔄 รีเฟรช</button>
+        </div>
+        <div id="admin-all-emails-list" class="space-y-3 text-xs text-slate-600">
+          <div class="text-center py-4 text-slate-400">กำลังโหลดข้อมูล...</div>
+        </div>
+      </div>
+
       <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="font-semibold text-base text-slate-800">👥 รายชื่ออีเมลที่เข้ามาใช้งานห้องนี้</h2>
+          <h2 class="font-semibold text-base text-slate-800">👥 รายชื่ออีเมลที่เข้ามาใช้งานห้องปัจจุบัน</h2>
           <button onclick="loadVisitors()" class="text-xs text-sky-600 hover:underline font-medium">🔄 รีเฟรช</button>
         </div>
         <div id="admin-visitors-list" class="space-y-2 text-xs text-slate-600">
@@ -462,6 +474,10 @@
       measurementId: "G-ZVPFGS2VDE"
     };
 
+    // 👉 Web app URL จาก Google Apps Script ที่ Deploy ด้วยบัญชี r19610540@gmail.com
+    const EMAIL_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxvkqaPYssWxlbGKxKPF3cVYsHDKmOTJNcReuQyLf7Bl-kjzaL2THM3hcFI3hSv1e1m6A/exec";
+    const SENDER_EMAIL = "r19610540@gmail.com";
+
     const RECENT_ROOMS_KEY = 'trip_splitter_recent_rooms_v1';
     const USER_EMAIL_KEY = 'trip_splitter_user_email_v1';
     const USER_NAME_KEY = 'trip_splitter_user_name_v1';
@@ -510,6 +526,44 @@
       if (!currentUserEmail) return false;
       if (!ownerEmail) return false;
       return String(ownerEmail).trim().toLowerCase() === currentUserEmail;
+    }
+
+    // ===== EMAIL SENDER VIA GOOGLE APPS SCRIPT (FROM r19610540@gmail.com) =====
+    async function dispatchAutoEmail(toEmail, subject, body, fallbackMailto = false) {
+      const cleanTo = String(toEmail || '').trim().toLowerCase();
+      if (!cleanTo) return false;
+
+      if (EMAIL_GAS_WEBAPP_URL) {
+        try {
+          await fetch(EMAIL_GAS_WEBAPP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              from: SENDER_EMAIL,
+              toEmail: cleanTo,
+              subject,
+              body
+            })
+          });
+          return true;
+        } catch (err) {
+          console.warn('GAS email send failed:', err);
+        }
+      }
+
+      if (fallbackMailto) {
+        const mailto = `mailto:${encodeURIComponent(cleanTo)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = mailto;
+      }
+      return false;
+    }
+
+    function getRoomInviteUrl() {
+      const inviteUrl = new URL(window.location.href);
+      if (TRIP_ID) inviteUrl.searchParams.set('trip', TRIP_ID);
+      inviteUrl.searchParams.delete('me-11');
+      return inviteUrl.toString();
     }
 
     // ===== EMAIL LOGIN =====
@@ -670,6 +724,92 @@
       }
     }
 
+    // ===== ADMIN: ALL ROOMS + EMAILS WITH NAMES =====
+    async function loadAllRoomEmails() {
+      const el = document.getElementById('admin-all-emails-list');
+      if (!el) return;
+      el.innerHTML = `<div class="text-center py-3 text-slate-400">กำลังรวบรวมข้อมูลอีเมลจากทุกห้อง...</div>`;
+      try {
+        ensureFirebase();
+        const tripsSnap = await db.collection('trips').get({ source: 'server' });
+        if (tripsSnap.empty) {
+          el.innerHTML = `<div class="text-center py-3 text-slate-400">ยังไม่มีห้องในระบบ</div>`;
+          return;
+        }
+
+        const roomBlocks = await Promise.all(tripsSnap.docs.map(async (tripDoc) => {
+          const tripData = tripDoc.data() || {};
+          const roomName = (tripData.name && String(tripData.name).trim()) ? String(tripData.name).trim() : tripDoc.id;
+          const [vSnap, mSnap] = await Promise.all([
+            tripDoc.ref.collection('visitors').get({ source: 'server' }).catch(() => ({ docs: [] })),
+            tripDoc.ref.collection('members').get({ source: 'server' }).catch(() => ({ docs: [] }))
+          ]);
+
+          const emailMap = new Map();
+          vSnap.docs.forEach(d => {
+            const v = d.data() || {};
+            const mail = String(v.email || '').trim().toLowerCase();
+            if (!mail) return;
+            emailMap.set(mail, {
+              email: mail,
+              name: v.name || '',
+              role: v.isAdmin ? 'Admin' : 'เข้าใช้งาน',
+              lastSeenAt: v.lastSeenAt || 0
+            });
+          });
+          mSnap.docs.forEach(d => {
+            const m = d.data() || {};
+            const mail = String(m.email || m.ownerEmail || '').trim().toLowerCase();
+            if (!mail) return;
+            const prev = emailMap.get(mail);
+            if (!prev) {
+              emailMap.set(mail, {
+                email: mail,
+                name: m.name || '',
+                role: 'สมาชิกในห้อง',
+                lastSeenAt: m.createdAt || 0
+              });
+            } else if (!prev.name && m.name) {
+              prev.name = m.name;
+            }
+          });
+
+          const list = Array.from(emailMap.values()).sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+          return { roomId: tripDoc.id, roomName, list };
+        }));
+
+        el.innerHTML = roomBlocks.map(block => {
+          const rows = block.list.length
+            ? block.list.map(u => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">
+                  <div class="min-w-0">
+                    <div class="font-semibold text-slate-800 truncate">
+                      ${escapeHTML(u.name || '(ไม่ระบุชื่อ)')}
+                      <span class="text-[10px] font-normal px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 ml-1">${escapeHTML(u.role)}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 truncate">📧 ${escapeHTML(u.email)}</div>
+                  </div>
+                  <div class="text-[10px] text-slate-400 shrink-0">${fmtTime(u.lastSeenAt)}</div>
+                </div>
+              `).join('')
+            : `<div class="text-[11px] text-slate-400 italic px-2 py-1">ยังไม่มีข้อมูลอีเมลในห้องนี้</div>`;
+
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold text-sm text-purple-900 truncate">🏠 ${escapeHTML(block.roomName)} <span class="text-[11px] font-normal text-slate-400">(${escapeHTML(block.roomId)})</span></div>
+                <span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-semibold shrink-0">${block.list.length} อีเมล</span>
+              </div>
+              <div class="space-y-1.5">${rows}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('loadAllRoomEmails error:', err);
+        el.innerHTML = `<div class="text-center py-3 text-rose-600">โหลดข้อมูลไม่สำเร็จ</div>`;
+      }
+    }
+
     async function loadAdminRooms() {
       const listEl = document.getElementById('admin-rooms-list');
       if (!listEl) return;
@@ -773,6 +913,7 @@
         }
         await loadExistingRooms();
         await loadAdminRooms();
+        await loadAllRoomEmails();
       } catch (err) {
         console.error('Delete room error:', err);
         showToast('ลบห้องไม่สำเร็จ: ' + (err?.message || err));
@@ -938,7 +1079,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 3000);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
     function copyText(text, successMsg = 'คัดลอกเรียบร้อย!') {
@@ -976,21 +1117,14 @@
         openRoomLobby();
         return;
       }
-      const url = new URL(window.location.href);
-      url.searchParams.set('trip', TRIP_ID);
-      url.searchParams.delete('me-11');
-      copyText(url.toString(), 'คัดลอกลิงก์ชวนเพื่อนแล้ว! ส่งเข้า LINE ได้เลย');
+      copyText(getRoomInviteUrl(), 'คัดลอกลิงก์ชวนเพื่อนแล้ว! ส่งเข้า LINE ได้เลย');
     }
 
-    function sendDebtReminderEmail(toEmail, fromName, toName, amount, bank, account, roomName, itemsText) {
+    async function sendDebtReminderEmail(toEmail, fromName, toName, amount, bank, account, roomName, itemsText) {
       if (!toEmail) {
         alert(`ยังไม่มีอีเมลของ "${fromName}"\nกรุณาเพิ่มอีเมลให้สมาชิกในแท็บ "1. สมาชิก" ก่อนนะครับ`);
         return;
       }
-      const inviteUrl = new URL(window.location.href);
-      inviteUrl.searchParams.set('trip', TRIP_ID);
-      inviteUrl.searchParams.delete('me-11');
-
       const subject = `[หารเงิน] แจ้งยอดค้างโอน ${fmt(amount)} บาท (${roomName})`;
       const accLine = (bank || account) ? `${bank || 'บัญชี'}: ${account || '-'}` : '(ดู QR Code ในลิงก์ห้อง)';
       const body = [
@@ -1002,13 +1136,22 @@
         ``,
         itemsText ? `รายละเอียดรายการที่ร่วมจ่าย:\n${itemsText}\n` : '',
         `เปิดดูรายละเอียดและแนบสลิปได้ที่นี่:`,
-        inviteUrl.toString(),
+        getRoomInviteUrl(),
         ``,
+        `ส่งโดยระบบหารเงิน (${SENDER_EMAIL})`,
         `ขอบคุณครับ 🙏`
       ].join('\n');
 
-      const mailto = `mailto:${encodeURIComponent(toEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailto;
+      if (EMAIL_GAS_WEBAPP_URL) {
+        showToast(`กำลังส่งอีเมลทวงหนี้จาก ${SENDER_EMAIL} ไปยัง ${toEmail}...`);
+        const ok = await dispatchAutoEmail(toEmail, subject, body, true);
+        if (ok) {
+          showToast(`✅ ส่งอีเมลทวงหนี้ถึง ${fromName} (${toEmail}) เรียบร้อยแล้ว`);
+        }
+      } else {
+        await dispatchAutoEmail(toEmail, subject, body, true);
+        showToast(`เปิดแอปอีเมลเพื่อส่งถึง ${toEmail} (ยังไม่ได้ตั้งค่า Apps Script URL)`);
+      }
     }
 
     function saveLocal() {
@@ -1032,7 +1175,6 @@
     async function initRealtime() {
       updateUserUI();
 
-      // ให้กรอกอีเมลก่อนเข้าใช้งาน (ยกเว้นโหมดหลังบ้านที่เปิดมาจัดการด่วน)
       if (!currentUserEmail && !IS_ADMIN) {
         openEmailLogin(false);
       }
@@ -1198,6 +1340,7 @@
       });
 
       if (tab === 'admin' && IS_ADMIN) {
+        loadAllRoomEmails();
         loadVisitors();
         loadAdminRooms();
       }
@@ -1455,6 +1598,49 @@
       updateSplitPreview();
     }
 
+    async function notifyNewExpenseEmails(expDoc) {
+      if (!EMAIL_GAS_WEBAPP_URL) return 0;
+      const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
+      const validIds = new Set(state.members.map(m => m.id));
+      const shares = getExpenseShares(expDoc, validIds);
+      const payer = memberMap[expDoc.payerId];
+      const payerName = payer ? payer.name : 'เพื่อนในห้อง';
+      const accLine = (payer && (payer.bank || payer.account))
+        ? `${payer.bank || 'บัญชี'}: ${payer.account || '-'}`
+        : '(ดู QR Code ในลิงก์ห้อง)';
+
+      let sentCount = 0;
+      const tasks = Object.entries(shares).map(async ([memberId, shareAmt]) => {
+        if (memberId === expDoc.payerId) return; // ไม่ต้องทวงคนจ่ายเอง
+        const m = memberMap[memberId];
+        if (!m || !m.email || shareAmt <= 0.009) return;
+
+        const subject = `[หารเงิน] แจ้งรายจ่ายใหม่ "${expDoc.title}" (${currentRoomName})`;
+        const body = [
+          `สวัสดีครับ ${m.name}`,
+          ``,
+          `มีรายจ่ายใหม่ถูกบันทึกในห้อง "${currentRoomName}"`,
+          `- รายการ: ${expDoc.title}`,
+          `- ยอดรวมทั้งหมด: ${fmt(expDoc.amount)} บาท`,
+          `- คนจ่ายก่อน: ${payerName}`,
+          `- ส่วนที่คุณต้องร่วมจ่าย: ${fmt(shareAmt)} บาท`,
+          `- ช่องทางโอนให้ ${payerName}: ${accLine}`,
+          ``,
+          `ดูรายละเอียดและแนบสลิปได้ที่นี่:`,
+          getRoomInviteUrl(),
+          ``,
+          `ส่งอัตโนมัติจากระบบหารเงิน (${SENDER_EMAIL})`,
+          `ขอบคุณครับ 🙏`
+        ].join('\n');
+
+        const ok = await dispatchAutoEmail(m.email, subject, body, false);
+        if (ok) sentCount++;
+      });
+
+      await Promise.all(tasks);
+      return sentCount;
+    }
+
     async function addExpense(e) {
       e.preventDefault();
       if (!TRIP_ID) { openRoomLobby(); return; }
@@ -1512,7 +1698,12 @@
         try {
           await expensesCol.doc(id).set(docData);
           setSyncBadge('live', '🟢 ออนไลน์ (ซิงก์จริง)');
-          showToast(`บันทึก "${title}" ขึ้นระบบเรียลไทม์แล้ว`);
+          const sent = await notifyNewExpenseEmails(docData);
+          if (sent > 0) {
+            showToast(`บันทึก "${title}" แล้ว & ส่งเมลทวงหนี้อัตโนมัติ ${sent} คน`);
+          } else {
+            showToast(`บันทึก "${title}" ขึ้นระบบเรียลไทม์แล้ว`);
+          }
         } catch (err) {
           handleSnapshotError(err);
           showToast('บันทึกขึ้นเซิร์ฟเวอร์ไม่สำเร็จ');
