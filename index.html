@@ -134,6 +134,10 @@
             </span>
           </div>
           <p id="welcome-banner" class="text-xs text-sky-100 font-medium mt-0.5">Real-time Cloud Sync</p>
+          <div class="mt-1.5 bg-sky-700/60 border border-sky-400/40 rounded-xl px-3 py-2 text-[11px] text-sky-50 leading-relaxed max-w-xl">
+            <strong class="font-semibold text-amber-200">คำชี้แจงการทดลองใช้งานแอปพลิเคชัน</strong><br />
+            แอปพลิเคชันนี้อยู่ระหว่างการทดลองใช้งาน (Beta Testing) เพื่อทดสอบระบบและรวบรวมความคิดเห็นจากผู้ใช้ หากมีธุรกรรมหรือกิจกรรมที่เกี่ยวข้องกับการเงิน โปรดตรวจสอบรายละเอียดและความถูกต้องก่อนดำเนินการ ทั้งนี้ ผู้พัฒนาจะไม่รับรองหรือสนับสนุนธุรกรรมที่ผิดกฎหมาย และการใช้งานต้องเป็นไปตามกฎหมายที่เกี่ยวข้อง
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button onclick="openEmailLogin(true)" id="user-email-pill" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg transition font-medium max-w-[160px] truncate" title="เปลี่ยนอีเมลผู้ใช้งาน">
@@ -337,7 +341,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="font-semibold text-base text-slate-800">💸 โอนเคลียร์หนี้ & ตรวจสอบสลิป</h2>
-            <p class="text-xs text-slate-500">ดูรายละเอียด → คัดลอกเลขบัญชี → ทวงหนี้ทางเมล (ส่งจาก r19610540@gmail.com) → แนบสลิป</p>
+            <p class="text-xs text-slate-500">สิทธิ์ยืนยันสลิป/รับเงินสด: เฉพาะผู้รับเงินในบิลนั้น หรือหลังบ้าน (?me-11) เท่านั้น</p>
           </div>
           <button onclick="copySummaryText()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-medium transition shadow-sm">
             📋 คัดลอกสรุปส่ง LINE
@@ -355,7 +359,7 @@
           <span class="text-[11px] bg-purple-600 text-white px-2.5 py-0.5 rounded-full font-semibold">สิทธิ์แอดมินเต็มระบบ</span>
         </div>
         <p class="text-xs text-purple-800">
-          ในโหมดนี้คุณสามารถ <strong>แก้ไข/ลบข้อมูลสมาชิก รายจ่าย และสลิปของทุกคน</strong> ได้ทั้งหมด รวมถึงดูว่าเมลไหนใช้ในห้องไหนพร้อมชื่อ
+          ในโหมดนี้คุณสามารถ <strong>แก้ไข/ลบข้อมูลสมาชิก รายจ่าย และสลิปของทุกคน</strong> ได้ทั้งหมด รวมถึงดูยอดเงินผ่านเว็บและสถิติการเข้าใช้งาน (ไม่สามารถลบได้)
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
@@ -365,6 +369,44 @@
           <button onclick="deleteCurrentRoomFromAdmin()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2">
             🗑️ ลบห้องปัจจุบันทิ้งถาวร
           </button>
+        </div>
+      </div>
+
+      <!-- Immutable Verified Transactions Summary -->
+      <div class="glass-card rounded-2xl p-5 shadow-sm border-2 border-emerald-200 bg-emerald-50/40 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="font-bold text-base text-emerald-900">💰 สรุปยอดเงินทั้งหมดที่ผ่านเว็บ (บันทึกถาวร • ลบไม่ได้)</h2>
+            <p class="text-[11px] text-emerald-700">บันทึกเฉพาะรายการที่ยืนยันสลิปหรือยืนยันรับเงินสดแล้วเท่านั้น</p>
+          </div>
+          <button onclick="loadImmutableTransactionStats()" class="text-xs text-emerald-700 hover:underline font-medium">🔄 รีเฟรช</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-xl p-3 border border-emerald-200 text-center">
+            <div class="text-[11px] text-slate-500">ยอดเงินที่ยืนยันแล้วทั้งหมด</div>
+            <div id="admin-total-volume" class="text-xl font-bold text-emerald-700 mt-0.5">0.00 ฿</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-emerald-200 text-center">
+            <div class="text-[11px] text-slate-500">จำนวนรายการที่ยืนยันสำเร็จ</div>
+            <div id="admin-total-tx-count" class="text-xl font-bold text-slate-800 mt-0.5">0 รายการ</div>
+          </div>
+        </div>
+        <div id="admin-tx-history" class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs text-slate-600">
+          <div class="text-center py-3 text-slate-400">กำลังโหลดข้อมูล...</div>
+        </div>
+      </div>
+
+      <!-- Immutable User Visit Statistics -->
+      <div class="glass-card rounded-2xl p-5 shadow-sm border-2 border-sky-200 bg-sky-50/40 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="font-bold text-base text-sky-900">📈 สถิติจำนวนรอบที่ผู้ใช้เข้ามาใช้งาน (บันทึกถาวร • ลบไม่ได้)</h2>
+            <p class="text-[11px] text-sky-700">นับจำนวนรอบที่ผู้ใช้แต่ละอีเมลเข้าใช้งานเว็บทั้งหมด</p>
+          </div>
+          <button onclick="loadUserVisitStats()" class="text-xs text-sky-700 hover:underline font-medium">🔄 รีเฟรช</button>
+        </div>
+        <div id="admin-user-visit-stats" class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs text-slate-600">
+          <div class="text-center py-3 text-slate-400">กำลังโหลดข้อมูล...</div>
         </div>
       </div>
 
@@ -478,9 +520,13 @@
     const EMAIL_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwc_L7UNTXDpogu-sa0XUViaLDpardUiYjMhArtc62ThuJIv7OmQe-aGamkMxmu537CBA/exec";
     const SENDER_EMAIL = "r19610540@gmail.com";
 
+    // 👉 (ทางเลือก) ใส่ URL ของ API ตรวจสลิป OCR อัตโนมัติ (เช่น SlipOK / EasySlip proxy) หากมี
+    const SLIP_VERIFY_API_URL = "";
+
     const RECENT_ROOMS_KEY = 'trip_splitter_recent_rooms_v1';
     const USER_EMAIL_KEY = 'trip_splitter_user_email_v1';
     const USER_NAME_KEY = 'trip_splitter_user_name_v1';
+    const SESSION_VISIT_FLAG = 'trip_splitter_visit_counted_v1';
 
     const urlParams = new URLSearchParams(window.location.search);
     const IS_ADMIN = urlParams.has('me-11') || window.location.search.includes('me-11');
@@ -528,6 +574,15 @@
       return String(ownerEmail).trim().toLowerCase() === currentUserEmail;
     }
 
+    // ===== สิทธิ์ยืนยันสลิป / ยืนยันรับเงินสด: เฉพาะผู้รับเงินในบิลนั้น หรือหลังบ้านเท่านั้น =====
+    function canVerifyPayment(receiver) {
+      if (IS_ADMIN) return true;
+      if (!currentUserEmail || !receiver) return false;
+      const recEmail = String(receiver.email || '').trim().toLowerCase();
+      const recOwner = String(receiver.ownerEmail || '').trim().toLowerCase();
+      return currentUserEmail === recEmail || (recOwner && currentUserEmail === recOwner);
+    }
+
     // ===== EMAIL SENDER VIA GOOGLE APPS SCRIPT (FROM r19610540@gmail.com) =====
     async function dispatchAutoEmail(toEmail, subject, body, fallbackMailto = false) {
       const cleanTo = String(toEmail || '').trim().toLowerCase();
@@ -564,6 +619,134 @@
       if (TRIP_ID) inviteUrl.searchParams.set('trip', TRIP_ID);
       inviteUrl.searchParams.delete('me-11');
       return inviteUrl.toString();
+    }
+
+    // ===== IMMUTABLE SYSTEM STATS (CANNOT BE DELETED FROM UI / ROOM DELETE) =====
+    async function recordImmutableUserVisit(forceIncrement = false) {
+      if (!currentUserEmail) return;
+      const flagKey = `${SESSION_VISIT_FLAG}_${currentUserEmail}`;
+      if (!forceIncrement && sessionStorage.getItem(flagKey) === '1') return;
+
+      try {
+        ensureFirebase();
+        const docId = currentUserEmail.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const ref = db.collection('system_user_stats').doc(docId);
+        await ref.set({
+          email: currentUserEmail,
+          name: currentUserName || '',
+          visitCount: firebase.firestore.FieldValue.increment(1),
+          lastVisitedAt: Date.now()
+        }, { merge: true });
+        sessionStorage.setItem(flagKey, '1');
+      } catch (err) {
+        console.warn('recordImmutableUserVisit failed:', err);
+      }
+    }
+
+    async function recordImmutableVerifiedTransaction(rawKey, { fromName, fromEmail, toName, toEmail, amount, method, slipAmount }) {
+      if (!TRIP_ID) return;
+      try {
+        ensureFirebase();
+        // ใช้ ID คงที่ต่อบิล+ห้อง เพื่อไม่ให้บันทึกยอดซ้ำหากกดอนุมัติซ้ำ
+        const txId = `${TRIP_ID}__${makePaidDocId(rawKey)}`;
+        const txRef = db.collection('system_transactions').doc(txId);
+        const existing = await txRef.get();
+        if (existing.exists) return;
+
+        await txRef.set({
+          roomId: TRIP_ID,
+          roomName: currentRoomName || TRIP_ID,
+          fromName: fromName || '',
+          fromEmail: fromEmail || '',
+          toName: toName || '',
+          toEmail: toEmail || '',
+          amount: Number(amount) || 0,
+          slipAmount: slipAmount !== undefined && slipAmount !== null ? Number(slipAmount) : Number(amount) || 0,
+          method: method || 'slip',
+          verifiedBy: currentUserEmail || (IS_ADMIN ? 'admin' : 'auto'),
+          verifiedAt: Date.now()
+        });
+      } catch (err) {
+        console.warn('recordImmutableVerifiedTransaction failed:', err);
+      }
+    }
+
+    async function loadImmutableTransactionStats() {
+      const volEl = document.getElementById('admin-total-volume');
+      const cntEl = document.getElementById('admin-total-tx-count');
+      const histEl = document.getElementById('admin-tx-history');
+      if (!volEl || !cntEl || !histEl) return;
+
+      histEl.innerHTML = `<div class="text-center py-3 text-slate-400">กำลังโหลด...</div>`;
+      try {
+        ensureFirebase();
+        const snap = await db.collection('system_transactions').get({ source: 'server' });
+        const rows = snap.docs
+          .map(d => d.data() || {})
+          .sort((a, b) => (b.verifiedAt || 0) - (a.verifiedAt || 0));
+
+        const totalVol = rows.reduce((sum, r) => sum + (Number(r.slipAmount ?? r.amount) || 0), 0);
+        volEl.textContent = `${fmt(totalVol)} ฿`;
+        cntEl.textContent = `${rows.length} รายการ`;
+
+        if (rows.length === 0) {
+          histEl.innerHTML = `<div class="text-center py-3 text-slate-400">ยังไม่มียอดที่ยืนยันสลิปหรือรับเงินสด</div>`;
+          return;
+        }
+
+        histEl.innerHTML = rows.map(r => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-emerald-100">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-800 truncate">
+                ${escapeHTML(r.fromName)} ➔ ${escapeHTML(r.toName)}
+                <span class="text-[10px] font-normal px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 ml-1">${r.method === 'cash' ? 'เงินสด' : 'สลิป'}</span>
+              </div>
+              <div class="text-[10px] text-slate-500 truncate">ห้อง: ${escapeHTML(r.roomName || r.roomId)} • อนุมัติโดย: ${escapeHTML(r.verifiedBy || '-')}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-bold text-emerald-700">${fmt(r.slipAmount ?? r.amount)} ฿</div>
+              <div class="text-[10px] text-slate-400">${fmtTime(r.verifiedAt)}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('loadImmutableTransactionStats error:', err);
+        histEl.innerHTML = `<div class="text-center py-3 text-rose-600">โหลดข้อมูลไม่สำเร็จ</div>`;
+      }
+    }
+
+    async function loadUserVisitStats() {
+      const el = document.getElementById('admin-user-visit-stats');
+      if (!el) return;
+      el.innerHTML = `<div class="text-center py-3 text-slate-400">กำลังโหลด...</div>`;
+      try {
+        ensureFirebase();
+        const snap = await db.collection('system_user_stats').get({ source: 'server' });
+        const rows = snap.docs
+          .map(d => d.data() || {})
+          .sort((a, b) => (b.visitCount || 0) - (a.visitCount || 0));
+
+        if (rows.length === 0) {
+          el.innerHTML = `<div class="text-center py-3 text-slate-400">ยังไม่มีสถิติการเข้าใช้งาน</div>`;
+          return;
+        }
+
+        el.innerHTML = rows.map(u => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-sky-100">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-800 truncate">${escapeHTML(u.name || '(ไม่ระบุชื่อ)')}</div>
+              <div class="text-[11px] text-slate-500 truncate">📧 ${escapeHTML(u.email || '-')}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-bold text-sky-700">${Number(u.visitCount || 0).toLocaleString('th-TH')} รอบ</div>
+              <div class="text-[10px] text-slate-400">ล่าสุด: ${fmtTime(u.lastVisitedAt)}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('loadUserVisitStats error:', err);
+        el.innerHTML = `<div class="text-center py-3 text-rose-600">โหลดข้อมูลไม่สำเร็จ</div>`;
+      }
     }
 
     // ===== EMAIL LOGIN =====
@@ -615,6 +798,9 @@
       updateUserUI();
       closeEmailLogin();
       showToast(`ยินดีต้อนรับ ${name || email}`);
+
+      // นับรอบการเข้าใช้งานถาวรเมื่อผู้ใช้ล็อกอินเข้ามา
+      recordImmutableUserVisit(true);
 
       if (TRIP_ID && visitorsCol) {
         recordVisitor();
@@ -880,7 +1066,7 @@
         return;
       }
       const label = displayName || roomId;
-      if (!confirm(`⚠️ ยืนยันการลบห้อง "${label}"?\nข้อมูลสมาชิก รายจ่าย และสลิปทั้งหมดในห้องนี้จะถูกลบถาวร!`)) return;
+      if (!confirm(`⚠️ ยืนยันการลบห้อง "${label}"?\nข้อมูลสมาชิก รายจ่าย และสลิปทั้งหมดในห้องนี้จะถูกลบถาวร!\n(สถิติยอดเงินผ่านเว็บและจำนวนรอบเข้าใช้งานจะยังคงอยู่ ไม่ถูกลบ)`)) return;
 
       try {
         ensureFirebase();
@@ -1175,6 +1361,10 @@
     async function initRealtime() {
       updateUserUI();
 
+      if (currentUserEmail) {
+        recordImmutableUserVisit(false);
+      }
+
       if (!currentUserEmail && !IS_ADMIN) {
         openEmailLogin(false);
       }
@@ -1340,6 +1530,8 @@
       });
 
       if (tab === 'admin' && IS_ADMIN) {
+        loadImmutableTransactionStats();
+        loadUserVisitStats();
         loadAllRoomEmails();
         loadVisitors();
         loadAdminRooms();
@@ -1614,14 +1806,8 @@
 
       for (const [memberId, shareAmt] of entries) {
         const m = memberMap[memberId];
-        if (memberId === expDoc.payerId) {
-          console.log('ข้ามคนจ่ายก่อน:', m?.name);
-          continue;
-        }
-        if (!m || !m.email || shareAmt <= 0.009) {
-          console.log('ข้าม (ไม่มีเมลหรือยอดเป็น 0):', m?.name, m?.email, shareAmt);
-          continue;
-        }
+        if (memberId === expDoc.payerId) continue;
+        if (!m || !m.email || shareAmt <= 0.009) continue;
 
         const subject = `[หารเงิน] แจ้งรายจ่ายใหม่ "${expDoc.title}" (${currentRoomName})`;
         const body = [
@@ -1641,14 +1827,10 @@
           `ขอบคุณครับ 🙏`
         ].join('\n');
 
-        console.log('กำลังส่งเมลถึง:', m.name, m.email);
         const ok = await dispatchAutoEmail(m.email, subject, body, false);
         if (ok) sentCount++;
-
-        // เว้นจังหวะ 800ms กันคิว Apps Script ชนกัน
         await new Promise(resolve => setTimeout(resolve, 800));
       }
-
       return sentCount;
     }
 
@@ -1753,34 +1935,161 @@
       updateSplitPreview();
     }
 
-    // ===== SLIP UPLOAD & VERIFICATION =====
+    // ===== SLIP UPLOAD, AUTO-CHECK & VERIFICATION =====
     function makePaidDocId(key) {
       return key.replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
-    async function uploadSlip(rawKey, input) {
+    async function evaluateSlipAmountAuto(rawKey, expectedAmount, actualAmount, slipBase64, debtor, receiver) {
+      const diff = Math.round((actualAmount - expectedAmount) * 100) / 100;
+      const docId = makePaidDocId(rawKey);
+      let status = 'pending';
+      let note = '';
+
+      if (Math.abs(diff) <= 0.01) {
+        status = 'verified';
+        note = `ตรวจสลิปอัตโนมัติ: ยอดตรง (${fmt(actualAmount)} บาท)`;
+      } else if (diff > 0.01) {
+        status = 'verified';
+        note = `ตรวจสลิปอัตโนมัติ: โอนเกินมา ${fmt(diff)} บาท (อนุมัติแล้ว)`;
+        if (debtor?.email) {
+          const subject = `[หารเงิน] แจ้งผลการตรวจสลิป - โอนเกิน ${fmt(diff)} บาท (${currentRoomName})`;
+          const body = [
+            `สวัสดีครับ ${debtor.name}`,
+            ``,
+            `ระบบได้ตรวจสอบสลิปการโอนเงินให้ ${receiver?.name || 'ผู้รับเงิน'} ในห้อง "${currentRoomName}" แล้ว`,
+            `- ยอดที่ต้องโอน: ${fmt(expectedAmount)} บาท`,
+            `- ยอดในสลิป: ${fmt(actualAmount)} บาท`,
+            `- สถานะ: ✅ อนุมัติว่าโอนแล้ว (ยอดเกินมา ${fmt(diff)} บาท)`,
+            ``,
+            `ดูรายละเอียดได้ที่: ${getRoomInviteUrl()}`,
+            `ส่งโดยระบบหารเงิน (${SENDER_EMAIL})`
+          ].join('\n');
+          dispatchAutoEmail(debtor.email, subject, body, false);
+        }
+      } else {
+        const shortAmt = Math.abs(diff);
+        status = 'rejected';
+        note = `ตรวจสลิปอัตโนมัติ: ยอดในสลิปไม่ถึง ขาดอีก ${fmt(shortAmt)} บาท (ไม่อนุมัติ)`;
+        if (debtor?.email) {
+          const subject = `[หารเงิน] แจ้งผลการตรวจสลิป - ยอดไม่ถึง ขาด ${fmt(shortAmt)} บาท (${currentRoomName})`;
+          const body = [
+            `สวัสดีครับ ${debtor.name}`,
+            ``,
+            `ระบบไม่สามารถอนุมัติสลิปการโอนเงินให้ ${receiver?.name || 'ผู้รับเงิน'} ในห้อง "${currentRoomName}" ได้`,
+            `- ยอดที่ต้องโอน: ${fmt(expectedAmount)} บาท`,
+            `- ยอดในสลิป: ${fmt(actualAmount)} บาท`,
+            `- สถานะ: ❌ ไม่อนุมัติ (ยอดขาดไป ${fmt(shortAmt)} บาท)`,
+            ``,
+            `กรุณาตรวจสอบและแนบสลิปใหม่อีกครั้งที่: ${getRoomInviteUrl()}`,
+            `ส่งโดยระบบหารเงิน (${SENDER_EMAIL})`
+          ].join('\n');
+          dispatchAutoEmail(debtor.email, subject, body, false);
+        }
+      }
+
+      const record = {
+        status,
+        slip: slipBase64,
+        slipAmount: actualAmount,
+        expectedAmount,
+        uploadedByEmail: currentUserEmail || '',
+        verifiedAt: status === 'verified' ? Date.now() : null,
+        updatedAt: Date.now(),
+        note
+      };
+
+      if (useRealtime && paidCol) {
+        setSyncBadge('syncing', '🔵 ตรวจสลิป...');
+        await paidCol.doc(docId).set(record);
+        setSyncBadge('live', '🟢 ออนไลน์ (ซิงก์จริง)');
+      }
+      state.paidRecords[docId] = record;
+      saveLocal();
+      renderSummary();
+
+      if (status === 'verified') {
+        await recordImmutableVerifiedTransaction(rawKey, {
+          fromName: debtor?.name || '',
+          fromEmail: debtor?.email || '',
+          toName: receiver?.name || '',
+          toEmail: receiver?.email || '',
+          amount: expectedAmount,
+          slipAmount: actualAmount,
+          method: 'slip'
+        });
+      }
+      return { status, diff, note };
+    }
+
+    async function uploadSlip(rawKey, input, expectedAmount, fromId, toId) {
       if (!input.files || !input.files[0]) return;
+      const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
+      const debtor = memberMap[fromId];
+      const receiver = memberMap[toId];
+
       showToast('กำลังย่อขนาดและอัปโหลดสลิป...');
       try {
         const slipBase64 = await compressImage(input.files[0], 500, 0.6);
-        const docId = makePaidDocId(rawKey);
-        const record = {
-          status: 'pending',
-          slip: slipBase64,
-          uploadedByEmail: currentUserEmail || '',
-          updatedAt: Date.now(),
-          note: ''
-        };
+        let detectedAmount = null;
 
-        if (useRealtime && paidCol) {
-          setSyncBadge('syncing', '🔵 ส่งสลิป...');
-          await paidCol.doc(docId).set(record);
-          setSyncBadge('live', '🟢 ออนไลน์ (ซิงก์จริง)');
+        // หากมีการเชื่อมต่อ API ตรวจสลิป OCR ภายนอก
+        if (SLIP_VERIFY_API_URL) {
+          try {
+            const res = await fetch(SLIP_VERIFY_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ image: slipBase64, expectedAmount })
+            });
+            const data = await res.json();
+            if (data && !isNaN(Number(data.amount))) {
+              detectedAmount = Number(data.amount);
+            }
+          } catch (apiErr) {
+            console.warn('SLIP_VERIFY_API_URL failed:', apiErr);
+          }
         }
-        state.paidRecords[docId] = record;
-        saveLocal();
-        renderSummary();
-        showToast('แนบสลิปแล้ว! รอผู้รับตรวจสอบ');
+
+        // หากไม่มี API หรืออ่านไม่สำเร็จ ให้กรอกยอดจากสลิปเพื่อตรวจอัตโนมัติ (หรือเว้นว่างเพื่อรอผู้รับตรวจเอง)
+        if (detectedAmount === null) {
+          const entered = prompt(
+            `กรอกยอดเงินที่ปรากฏในสลิป (บาท) เพื่อตรวจสลิปอัตโนมัติ\nยอดที่ต้องโอน: ${fmt(expectedAmount)} บาท\n(กด ยกเลิก หรือเว้นว่างไว้หากต้องการให้ผู้รับตรวจสลิปเอง)`,
+            String(expectedAmount)
+          );
+          if (entered !== null && entered.trim() !== '' && !isNaN(Number(entered))) {
+            detectedAmount = Number(entered.trim());
+          }
+        }
+
+        if (detectedAmount !== null && detectedAmount >= 0) {
+          const result = await evaluateSlipAmountAuto(rawKey, expectedAmount, detectedAmount, slipBase64, debtor, receiver);
+          if (result.status === 'verified' && Math.abs(result.diff) <= 0.01) {
+            showToast('✅ ยอดเงินตรง! อนุมัติสลิปอัตโนมัติเรียบร้อย');
+          } else if (result.status === 'verified' && result.diff > 0.01) {
+            showToast(`✅ อนุมัติแล้ว (โอนเกิน ${fmt(result.diff)} ฿ — แจ้งเตือนทางเมลผู้โอนแล้ว)`);
+          } else {
+            showToast(`❌ ยอดไม่ถึง! ขาดอีก ${fmt(Math.abs(result.diff))} ฿ (ไม่อนุมัติ & แจ้งเตือนทางเมลแล้ว)`);
+          }
+        } else {
+          const docId = makePaidDocId(rawKey);
+          const record = {
+            status: 'pending',
+            slip: slipBase64,
+            expectedAmount,
+            uploadedByEmail: currentUserEmail || '',
+            updatedAt: Date.now(),
+            note: ''
+          };
+          if (useRealtime && paidCol) {
+            setSyncBadge('syncing', '🔵 ส่งสลิป...');
+            await paidCol.doc(docId).set(record);
+            setSyncBadge('live', '🟢 ออนไลน์ (ซิงก์จริง)');
+          }
+          state.paidRecords[docId] = record;
+          saveLocal();
+          renderSummary();
+          showToast('แนบสลิปแล้ว! รอผู้รับเงินหรือหลังบ้านตรวจสอบ');
+        }
       } catch (err) {
         handleSnapshotError(err);
         showToast('อัปโหลดสลิปไม่สำเร็จ กรุณาลองใหม่');
@@ -1788,13 +2097,23 @@
       input.value = '';
     }
 
-    async function setSlipStatus(rawKey, status, note = '') {
+    async function setSlipStatus(rawKey, status, note = '', method = 'slip', fromId = '', toId = '', expectedAmount = 0) {
+      const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
+      const receiver = memberMap[toId];
+      const debtor = memberMap[fromId];
+
+      if (!canVerifyPayment(receiver)) {
+        showToast('เฉพาะผู้รับเงินในบิลนี้ หรือหลังบ้าน (?me-11) เท่านั้นที่ยืนยันได้');
+        return;
+      }
+
       const docId = makePaidDocId(rawKey);
       const existing = state.paidRecords[docId] || {};
       const next = {
         ...existing,
         status,
         note,
+        verifiedBy: currentUserEmail || (IS_ADMIN ? 'admin' : ''),
         verifiedAt: status === 'verified' ? Date.now() : (existing.verifiedAt || null),
         updatedAt: Date.now()
       };
@@ -1814,11 +2133,27 @@
       saveLocal();
       renderSummary();
 
-      if (status === 'verified') showToast('✅ ยืนยันรับเงินเรียบร้อย!');
-      else if (status === 'rejected') showToast('❌ ปฏิเสธสลิปแล้ว (แจ้งให้แนบใหม่)');
+      if (status === 'verified') {
+        await recordImmutableVerifiedTransaction(rawKey, {
+          fromName: debtor?.name || '',
+          fromEmail: debtor?.email || '',
+          toName: receiver?.name || '',
+          toEmail: receiver?.email || '',
+          amount: expectedAmount || existing.expectedAmount || 0,
+          slipAmount: existing.slipAmount ?? expectedAmount ?? existing.expectedAmount ?? 0,
+          method
+        });
+        showToast('✅ ยืนยันรับเงินเรียบร้อย!');
+      } else if (status === 'rejected') {
+        showToast('❌ ปฏิเสธสลิปแล้ว (แจ้งให้แนบใหม่)');
+      }
     }
 
     async function resetPaymentRecord(rawKey) {
+      if (!IS_ADMIN) {
+        showToast('เฉพาะหลังบ้าน (?me-11) เท่านั้นที่ล้างสลิปได้');
+        return;
+      }
       const docId = makePaidDocId(rawKey);
       closeSlipModal();
       if (useRealtime && paidCol) {
@@ -1832,10 +2167,14 @@
       showToast('ล้างสถานะการโอนแล้ว');
     }
 
-    function openSlipModal(rawKey, fromName, toName, amount) {
+    function openSlipModal(rawKey, fromId, toId, fromName, toName, amount) {
       const docId = makePaidDocId(rawKey);
       const rec = state.paidRecords[docId];
       if (!rec || !rec.slip) return;
+
+      const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
+      const receiver = memberMap[toId];
+      const allowed = canVerifyPayment(receiver);
 
       const statusLabel = rec.status === 'verified'
         ? '<span class="text-emerald-700 font-bold">✅ ยืนยันแล้ว (ได้รับเงินครบ)</span>'
@@ -1846,28 +2185,37 @@
       document.getElementById('slip-modal-info').innerHTML = `
         <div><strong>${escapeHTML(fromName)}</strong> ➔ <strong>${escapeHTML(toName)}</strong> • ยอด <strong>${fmt(amount)} บาท</strong></div>
         <div>สถานะ: ${statusLabel}</div>
+        ${rec.slipAmount !== undefined ? `<div class="text-[11px] text-slate-600">ยอดที่ระบุในสลิป: <strong>${fmt(rec.slipAmount)} บาท</strong></div>` : ''}
         <div class="text-[11px] text-slate-400">อัปโหลดเมื่อ: ${fmtTime(rec.updatedAt)}</div>
         ${rec.note ? `<div class="text-rose-600">หมายเหตุ: ${escapeHTML(rec.note)}</div>` : ''}
       `;
       document.getElementById('slip-modal-img').src = rec.slip;
 
       const actions = document.getElementById('slip-modal-actions');
-      actions.innerHTML = `
-        <button onclick="setSlipStatus('${rawKey}', 'verified')"
-          class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
-          ✅ สลิปถูกต้อง (อนุมัติ)
-        </button>
-        <button onclick="const r = prompt('เหตุผลที่ไม่ผ่าน (เช่น ยอดไม่ตรง/สลิปซ้ำ):', ''); if (r !== null) setSlipStatus('${rawKey}', 'rejected', r);"
-          class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold py-2.5 rounded-xl transition">
-          ❌ สลิปไม่ถูกต้อง
-        </button>
-        ${IS_ADMIN ? `
-          <button onclick="if(confirm('ต้องการลบสลิปและรีเซ็ตสถานะคู่นี้ใช่ไหม?')) resetPaymentRecord('${rawKey}')"
-            class="col-span-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium py-2 rounded-xl transition">
-            ล้างสลิป / รีเซ็ตสถานะ (Admin)
+      if (allowed) {
+        actions.innerHTML = `
+          <button onclick="setSlipStatus('${rawKey}', 'verified', '', 'slip', '${fromId}', '${toId}', ${amount})"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+            ✅ สลิปถูกต้อง (อนุมัติ)
           </button>
-        ` : ''}
-      `;
+          <button onclick="const r = prompt('เหตุผลที่ไม่ผ่าน (เช่น ยอดไม่ตรง/สลิปซ้ำ):', ''); if (r !== null) setSlipStatus('${rawKey}', 'rejected', r, 'slip', '${fromId}', '${toId}', ${amount});"
+            class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+            ❌ สลิปไม่ถูกต้อง
+          </button>
+          ${IS_ADMIN ? `
+            <button onclick="if(confirm('ต้องการลบสลิปและรีเซ็ตสถานะคู่นี้ใช่ไหม?')) resetPaymentRecord('${rawKey}')"
+              class="col-span-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium py-2 rounded-xl transition">
+              ล้างสลิป / รีเซ็ตสถานะ (Admin)
+            </button>
+          ` : ''}
+        `;
+      } else {
+        actions.innerHTML = `
+          <div class="col-span-2 text-center text-xs text-slate-500 bg-slate-100 rounded-xl py-2.5 px-3">
+            🔒 เฉพาะผู้รับเงิน (${escapeHTML(toName)}) หรือหลังบ้านเท่านั้นที่สามารถกดอนุมัติ/ปฏิเสธได้
+          </div>
+        `;
+      }
 
       const modal = document.getElementById('slip-modal');
       modal.classList.remove('hidden');
@@ -2172,6 +2520,7 @@
         setList.innerHTML = transfers.map((t, idx) => {
           const debtor = memberMap[t.fromId];
           const receiver = memberMap[t.toId];
+          const canVerify = canVerifyPayment(receiver);
           const rawKey = `${t.fromId}_${t.toId}_${t.amount.toFixed(2)}`;
           const rec = state.paidRecords[makePaidDocId(rawKey)];
           const status = rec ? rec.status : 'unpaid';
@@ -2260,27 +2609,29 @@
                       ` : ''}
                     </div>` : ''}
 
-                  ${status === 'rejected' && rec?.note ? `<div class="mt-1.5 text-xs text-rose-600 font-medium">เหตุผล: ${escapeHTML(rec.note)}</div>` : ''}
+                  ${rec?.note ? `<div class="mt-1.5 text-xs ${status === 'rejected' ? 'text-rose-600' : 'text-emerald-700'} font-medium">${escapeHTML(rec.note)}</div>` : ''}
 
                   <div class="mt-3 flex flex-wrap items-center gap-2">
                     <label class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-1.5 rounded-full font-medium cursor-pointer transition shadow-sm">
                       ${rec?.slip ? '🔄 แนบสลิปใหม่' : '📎 แนบสลิปโอนเงิน'}
-                      <input type="file" accept="image/*" class="hidden" onchange="uploadSlip('${rawKey}', this)" />
+                      <input type="file" accept="image/*" class="hidden" onchange="uploadSlip('${rawKey}', this, ${t.amount}, '${t.fromId}', '${t.toId}')" />
                     </label>
 
                     ${rec?.slip ? `
-                      <button onclick="openSlipModal('${rawKey}', '${escapeHTML(t.fromName)}', '${escapeHTML(t.toName)}', ${t.amount})"
+                      <button onclick="openSlipModal('${rawKey}', '${t.fromId}', '${t.toId}', '${escapeHTML(t.fromName)}', '${escapeHTML(t.toName)}', ${t.amount})"
                         class="text-xs bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-3.5 py-1.5 rounded-full transition shadow-sm">
                         🔍 ดู / ตรวจสลิป
                       </button>
                     ` : ''}
 
-                    ${status !== 'verified' ? `
-                      <button onclick="setSlipStatus('${rawKey}', 'verified')"
+                    ${status !== 'verified' && canVerify ? `
+                      <button onclick="setSlipStatus('${rawKey}', 'verified', 'ยืนยันรับเงินสดแล้ว', 'cash', '${t.fromId}', '${t.toId}', ${t.amount})"
                         class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-medium px-3 py-1.5 rounded-full transition">
                         ✓ ยืนยันรับเงินสด
                       </button>
-                    ` : ''}
+                    ` : (status !== 'verified' ? `
+                      <span class="text-[10px] text-slate-400">🔒 ยืนยันรับเงินได้เฉพาะผู้รับเงิน/หลังบ้าน</span>
+                    ` : '')}
                   </div>
                 </div>
 
@@ -2353,7 +2704,7 @@
         return;
       }
       if (!TRIP_ID) { openRoomLobby(); return; }
-      const pin = prompt('⚠️ เพื่อยืนยันการล้างข้อมูลทั้งหมดในห้องนี้ กรุณากรอกรหัส 1234:', '');
+      const pin = prompt('⚠️ เพื่อยืนยันการล้างข้อมูลทั้งหมดในห้องนี้ กรุณากรอกรหัส 1234:\n(สถิติยอดเงินผ่านเว็บและจำนวนรอบเข้าใช้งานจะไม่ถูกลบ)', '');
       if (pin === null) return;
       if (pin.trim() !== '1234') {
         alert('❌ รหัสไม่ถูกต้อง ยกเลิกการล้างข้อมูล');
