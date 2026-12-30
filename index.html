@@ -348,7 +348,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="font-semibold text-base text-slate-800">💸 โอนเคลียร์หนี้ & ตรวจสอบสลิป</h2>
-            <p class="text-xs text-slate-500">สิทธิ์ยืนยันสลิป/รับเงินสด: เฉพาะผู้รับเงินในบิลนั้น หรือหลังบ้าน (?me-11) เท่านั้น</p>
+            <p class="text-xs text-slate-500">ระบบจะสแกน QR กันสลิปซ้ำและอ่านยอดเงินอัตโนมัติ • สิทธิ์ยืนยันด้วยมือ: เฉพาะผู้รับเงินในบิลหรือหลังบ้าน (?me-11)</p>
           </div>
           <button onclick="copySummaryText()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-medium transition shadow-sm">
             📋 คัดลอกสรุปส่ง LINE
@@ -508,6 +508,10 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg hidden z-50 text-center max-w-[90vw]"></div>
 
+  <!-- ฟรี 100%: อ่าน QR กันสลิปซ้ำ + OCR อ่านยอดเงินจากสลิป -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
   <!-- Firebase Compat SDK v10.13.2 -->
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
@@ -526,9 +530,6 @@
     // 👉 Web app URL จาก Google Apps Script ที่ Deploy ด้วยบัญชี r19610540@gmail.com
     const EMAIL_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwc_L7UNTXDpogu-sa0XUViaLDpardUiYjMhArtc62ThuJIv7OmQe-aGamkMxmu537CBA/exec";
     const SENDER_EMAIL = "r19610540@gmail.com";
-
-    // 👉 (ทางเลือก) ใส่ URL ของ API ตรวจสลิป OCR อัตโนมัติ (เช่น SlipOK / EasySlip proxy) หากมี
-    const SLIP_VERIFY_API_URL = "";
 
     const RECENT_ROOMS_KEY = 'trip_splitter_recent_rooms_v1';
     const USER_EMAIL_KEY = 'trip_splitter_user_email_v1';
@@ -654,7 +655,6 @@
       if (!TRIP_ID) return;
       try {
         ensureFirebase();
-        // ใช้ ID คงที่ต่อบิล+ห้อง เพื่อไม่ให้บันทึกยอดซ้ำหากกดอนุมัติซ้ำ
         const txId = `${TRIP_ID}__${makePaidDocId(rawKey)}`;
         const txRef = db.collection('system_transactions').doc(txId);
         const existing = await txRef.get();
@@ -806,7 +806,6 @@
       closeEmailLogin();
       showToast(`ยินดีต้อนรับ ${name || email}`);
 
-      // นับรอบการเข้าใช้งานถาวรเมื่อผู้ใช้ล็อกอินเข้ามา
       recordImmutableUserVisit(true);
 
       if (TRIP_ID && visitorsCol) {
@@ -1942,9 +1941,52 @@
       updateSplitPreview();
     }
 
-    // ===== SLIP UPLOAD, AUTO-CHECK & VERIFICATION =====
+    // ===== SLIP UPLOAD, FREE AUTO-CHECK (jsQR + Tesseract.js OCR) & VERIFICATION =====
     function makePaidDocId(key) {
       return key.replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    function readQrFromDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        if (typeof jsQR === 'undefined') return resolve(null);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+          resolve(code ? code.data : null);
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    async function extractAmountFromSlipOCR(dataUrl, expectedAmount) {
+      if (typeof Tesseract === 'undefined') return null;
+      try {
+        const result = await Tesseract.recognize(dataUrl, 'tha+eng', {
+          logger: () => {}
+        });
+        const text = (result?.data?.text || '').replace(/,/g, '');
+        const matches = text.match(/\b\d+\.\d{2}\b/g);
+        if (!matches || matches.length === 0) return null;
+
+        const nums = matches.map(Number).filter(n => n > 0 && n < 10000000);
+        if (nums.length === 0) return null;
+
+        const exact = nums.find(n => Math.abs(n - expectedAmount) <= 0.01);
+        if (exact !== undefined) return exact;
+
+        nums.sort((a, b) => Math.abs(a - expectedAmount) - Math.abs(b - expectedAmount));
+        return nums[0];
+      } catch (err) {
+        console.warn('OCR failed:', err);
+        return null;
+      }
     }
 
     async function evaluateSlipAmountAuto(rawKey, expectedAmount, actualAmount, slipBase64, debtor, receiver) {
@@ -2035,47 +2077,54 @@
       const debtor = memberMap[fromId];
       const receiver = memberMap[toId];
 
-      showToast('กำลังย่อขนาดและอัปโหลดสลิป...');
+      showToast('กำลังสแกน QR และอ่านยอดเงินจากสลิปอัตโนมัติ...');
       try {
+        const highResForScan = await compressImage(input.files[0], 1000, 0.85);
         const slipBase64 = await compressImage(input.files[0], 500, 0.6);
-        let detectedAmount = null;
 
-        // หากมีการเชื่อมต่อ API ตรวจสลิป OCR ภายนอก
-        if (SLIP_VERIFY_API_URL) {
+        // 1. เช็ค QR กันสลิปซ้ำ
+        const qrPayload = await readQrFromDataUrl(highResForScan);
+        let qrHash = '';
+        if (qrPayload) {
+          qrHash = qrPayload.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
           try {
-            const res = await fetch(SLIP_VERIFY_API_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ image: slipBase64, expectedAmount })
-            });
-            const data = await res.json();
-            if (data && !isNaN(Number(data.amount))) {
-              detectedAmount = Number(data.amount);
+            ensureFirebase();
+            const dupRef = db.collection('system_used_slips').doc(qrHash);
+            const dupSnap = await dupRef.get();
+            if (dupSnap.exists && dupSnap.data().paidKey !== makePaidDocId(rawKey)) {
+              showToast('❌ สลิปนี้เคยถูกใช้ไปแล้วในระบบ (ตรวจพบ QR ซ้ำ)');
+              input.value = '';
+              return;
             }
-          } catch (apiErr) {
-            console.warn('SLIP_VERIFY_API_URL failed:', apiErr);
+          } catch (e) {
+            console.warn('Duplicate slip check skipped:', e);
           }
         }
 
-        // หากไม่มี API หรืออ่านไม่สำเร็จ ให้กรอกยอดจากสลิปเพื่อตรวจอัตโนมัติ (หรือเว้นว่างเพื่อรอผู้รับตรวจเอง)
-        if (detectedAmount === null) {
-          const entered = prompt(
-            `กรอกยอดเงินที่ปรากฏในสลิป (บาท) เพื่อตรวจสลิปอัตโนมัติ\nยอดที่ต้องโอน: ${fmt(expectedAmount)} บาท\n(กด ยกเลิก หรือเว้นว่างไว้หากต้องการให้ผู้รับตรวจสลิปเอง)`,
-            String(expectedAmount)
-          );
-          if (entered !== null && entered.trim() !== '' && !isNaN(Number(entered))) {
-            detectedAmount = Number(entered.trim());
-          }
-        }
+        // 2. อ่านยอดเงินด้วย OCR (ฟรี ไม่ถามผู้ใช้)
+        const detectedAmount = await extractAmountFromSlipOCR(highResForScan, expectedAmount);
 
         if (detectedAmount !== null && detectedAmount >= 0) {
           const result = await evaluateSlipAmountAuto(rawKey, expectedAmount, detectedAmount, slipBase64, debtor, receiver);
+
+          if (qrHash && result.status === 'verified') {
+            try {
+              ensureFirebase();
+              await db.collection('system_used_slips').doc(qrHash).set({
+                roomId: TRIP_ID,
+                paidKey: makePaidDocId(rawKey),
+                amount: detectedAmount,
+                usedAt: Date.now()
+              });
+            } catch (e) {}
+          }
+
           if (result.status === 'verified' && Math.abs(result.diff) <= 0.01) {
-            showToast('✅ ยอดเงินตรง! อนุมัติสลิปอัตโนมัติเรียบร้อย');
+            showToast(`✅ ยอดเงินตรง (${fmt(detectedAmount)} ฿) อนุมัติอัตโนมัติเรียบร้อย`);
           } else if (result.status === 'verified' && result.diff > 0.01) {
-            showToast(`✅ อนุมัติแล้ว (โอนเกิน ${fmt(result.diff)} ฿ — แจ้งเตือนทางเมลผู้โอนแล้ว)`);
+            showToast(`✅ อนุมัติแล้ว (โอนเกิน ${fmt(result.diff)} ฿ — แจ้งเมลผู้โอนแล้ว)`);
           } else {
-            showToast(`❌ ยอดไม่ถึง! ขาดอีก ${fmt(Math.abs(result.diff))} ฿ (ไม่อนุมัติ & แจ้งเตือนทางเมลแล้ว)`);
+            showToast(`❌ ยอดไม่ถึง (${fmt(detectedAmount)} ฿ ขาด ${fmt(Math.abs(result.diff))} ฿ — ไม่อนุมัติ & แจ้งเมลแล้ว)`);
           }
         } else {
           const docId = makePaidDocId(rawKey);
@@ -2085,7 +2134,7 @@
             expectedAmount,
             uploadedByEmail: currentUserEmail || '',
             updatedAt: Date.now(),
-            note: ''
+            note: qrPayload ? 'พบ QR แล้ว แต่ OCR อ่านยอดเงินไม่ชัด รอผู้รับตรวจสอบ' : 'OCR อ่านยอดเงินไม่ชัด รอผู้รับตรวจสอบ'
           };
           if (useRealtime && paidCol) {
             setSyncBadge('syncing', '🔵 ส่งสลิป...');
@@ -2095,7 +2144,7 @@
           state.paidRecords[docId] = record;
           saveLocal();
           renderSummary();
-          showToast('แนบสลิปแล้ว! รอผู้รับเงินหรือหลังบ้านตรวจสอบ');
+          showToast('แนบสลิปแล้ว (อ่านยอดไม่ชัด ส่งให้ผู้รับ/หลังบ้านตรวจสอบ)');
         }
       } catch (err) {
         handleSnapshotError(err);
@@ -2192,7 +2241,7 @@
       document.getElementById('slip-modal-info').innerHTML = `
         <div><strong>${escapeHTML(fromName)}</strong> ➔ <strong>${escapeHTML(toName)}</strong> • ยอด <strong>${fmt(amount)} บาท</strong></div>
         <div>สถานะ: ${statusLabel}</div>
-        ${rec.slipAmount !== undefined ? `<div class="text-[11px] text-slate-600">ยอดที่ระบุในสลิป: <strong>${fmt(rec.slipAmount)} บาท</strong></div>` : ''}
+        ${rec.slipAmount !== undefined ? `<div class="text-[11px] text-slate-600">ยอดที่อ่านได้จากสลิป: <strong>${fmt(rec.slipAmount)} บาท</strong></div>` : ''}
         <div class="text-[11px] text-slate-400">อัปโหลดเมื่อ: ${fmtTime(rec.updatedAt)}</div>
         ${rec.note ? `<div class="text-rose-600">หมายเหตุ: ${escapeHTML(rec.note)}</div>` : ''}
       `;
