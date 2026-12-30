@@ -134,10 +134,17 @@
             </span>
           </div>
           <p id="welcome-banner" class="text-xs text-sky-100 font-medium mt-0.5">Real-time Cloud Sync</p>
-          <div class="mt-1.5 bg-sky-700/60 border border-sky-400/40 rounded-xl px-3 py-2 text-[11px] text-sky-50 leading-relaxed max-w-xl">
-            <strong class="font-semibold text-amber-200">คำชี้แจงการทดลองใช้งานแอปพลิเคชัน</strong><br />
-            แอปพลิเคชันนี้อยู่ระหว่างการทดลองใช้งาน (Beta Testing) เพื่อทดสอบระบบและรวบรวมความคิดเห็นจากผู้ใช้ หากมีธุรกรรมหรือกิจกรรมที่เกี่ยวข้องกับการเงิน โปรดตรวจสอบรายละเอียดและความถูกต้องก่อนดำเนินการ ทั้งนี้ ผู้พัฒนาจะไม่รับรองหรือสนับสนุนธุรกรรมที่ผิดกฎหมาย และการใช้งานต้องเป็นไปตามกฎหมายที่เกี่ยวข้อง
-          </div>
+          <details class="mt-1.5 bg-sky-700/50 border border-sky-400/40 rounded-xl px-3 py-1.5 text-[11px] text-sky-50 max-w-xl group">
+            <summary class="cursor-pointer select-none font-semibold text-amber-200 list-none flex items-center gap-1.5">
+              <span>ℹ️</span>
+              <span>คำชี้แจงการทดลองใช้งาน (Beta)</span>
+              <span class="text-[10px] text-sky-200 font-normal ml-auto group-open:hidden">แตะเพื่ออ่าน ▾</span>
+              <span class="text-[10px] text-sky-200 font-normal ml-auto hidden group-open:inline">พับเก็บ ▴</span>
+            </summary>
+            <p class="mt-1.5 pt-1.5 border-t border-sky-400/30 leading-relaxed text-sky-50">
+              แอปพลิเคชันนี้อยู่ระหว่างการทดลองใช้งาน (Beta Testing) เพื่อทดสอบระบบและรวบรวมความคิดเห็นจากผู้ใช้ หากมีธุรกรรมหรือกิจกรรมที่เกี่ยวข้องกับการเงิน โปรดตรวจสอบรายละเอียดและความถูกต้องก่อนดำเนินการ ทั้งนี้ ผู้พัฒนาจะไม่รับรองหรือสนับสนุนธุรกรรมที่ผิดกฎหมาย และการใช้งานต้องเป็นไปตามกฎหมายที่เกี่ยวข้อง
+            </p>
+          </details>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button onclick="openEmailLogin(true)" id="user-email-pill" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg transition font-medium max-w-[160px] truncate" title="เปลี่ยนอีเมลผู้ใช้งาน">
