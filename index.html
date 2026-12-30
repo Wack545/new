@@ -117,8 +117,8 @@
     </div>
   </div>
 
-  <!-- Header -->
-  <header class="bg-sky-600 text-white shadow-md sticky top-0 z-30">
+  <!-- Header (เลื่อนหายไปตามหน้าจอได้ ไม่บังตอนกรอกข้อมูล) -->
+  <header class="bg-sky-600 text-white shadow-sm">
     <div class="max-w-3xl mx-auto px-4 py-3 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -175,8 +175,10 @@
         </div>
       </div>
     </div>
+  </header>
 
-    <!-- Navigation Tabs -->
+  <!-- Navigation Tabs (ลอยค้างเฉพาะแถบแท็บบาง ๆ ด้านบน) -->
+  <nav class="bg-sky-600 shadow-md sticky top-0 z-30">
     <div class="max-w-3xl mx-auto px-4 flex gap-1">
       <button id="tab-btn-members" onclick="switchTab('members')" class="tab-btn flex-1 py-2.5 text-sm font-medium rounded-t-xl transition bg-sky-50 text-sky-700">
         1. สมาชิก (<span id="count-members">0</span>)
@@ -191,7 +193,7 @@
         4. หลังบ้าน
       </button>
     </div>
-  </header>
+  </nav>
 
   <main class="max-w-3xl mx-auto px-4 mt-4 space-y-4">
 
@@ -575,9 +577,9 @@
     };
 
     /**
-     * ตรวจสอบความถูกต้องของอีเมลและดักคำผิดโดเมนยอดฮิต
-     * @param {string} rawEmail - อีเมลที่ผู้ใช้กรอก
-     * @returns {object} { valid: boolean, email: string, error?: string, suggestion?: string }
+- ตรวจสอบความถูกต้องของอีเมลและดักคำผิดโดเมนยอดฮิต
+- @param {string} rawEmail - อีเมลที่ผู้ใช้กรอก
+- @returns {object} { valid: boolean, email: string, error?: string, suggestion?: string }
      */
     function validateEmailClient(rawEmail) {
       const email = (rawEmail || "").trim().toLowerCase();
