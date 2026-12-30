@@ -195,6 +195,16 @@
 
   <main class="max-w-3xl mx-auto px-4 mt-4 space-y-4">
 
+    <!-- Demo Mode Banner -->
+    <div id="demo-mode-banner" class="hidden bg-amber-100 border-2 border-amber-400 text-amber-950 rounded-2xl p-3.5 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div>
+        <strong>🧪 โหมดตัวอย่าง (Demo Mode)</strong> — ข้อมูลทั้งหมดเป็นข้อมูลจำลองเพื่อทดลองใช้งาน <u>ไม่ถูกบันทึกลง Firebase จริง</u> และไม่ส่งอีเมลจริง
+      </div>
+      <button onclick="exitDemoMode()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-3 py-1.5 rounded-xl text-xs transition shrink-0">
+        ↩️ กลับสู่ระบบจริง
+      </button>
+    </div>
+
     <div id="setup-banner" class="hidden bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl p-3.5 text-xs leading-relaxed">
       <strong id="setup-banner-title">⚠️ เชื่อมต่อ Firebase ไม่สำเร็จ</strong>
       <div id="setup-banner-detail" class="mt-1"></div>
@@ -554,6 +564,9 @@
     let paidCol = null;
     let visitorsCol = null;
     let useRealtime = false;
+    let isDemoMode = false;
+    let realStateBackup = null;
+    let realRoomNameBackup = '';
 
     let state = {
       members: [],
@@ -632,14 +645,14 @@
     }
 
     function canModifyItem(ownerEmail) {
-      if (IS_ADMIN) return true;
+      if (isDemoMode || IS_ADMIN) return true;
       if (!currentUserEmail) return false;
       if (!ownerEmail) return false;
       return String(ownerEmail).trim().toLowerCase() === currentUserEmail;
     }
 
     function canVerifyPayment(receiver) {
-      if (IS_ADMIN) return true;
+      if (isDemoMode || IS_ADMIN) return true;
       if (!currentUserEmail || !receiver) return false;
       const recEmail = String(receiver.email || '').trim().toLowerCase();
       const recOwner = String(receiver.ownerEmail || '').trim().toLowerCase();
@@ -647,6 +660,11 @@
     }
 
     async function dispatchAutoEmail(toEmail, subject, body, fallbackMailto = false) {
+      if (isDemoMode) {
+        console.log('[Demo Mode] ข้ามการส่งอีเมลจริง:', toEmail, subject);
+        return false;
+      }
+
       const cleanTo = String(toEmail || '').trim().toLowerCase();
       if (!cleanTo) return false;
 
@@ -684,7 +702,7 @@
     }
 
     async function recordImmutableUserVisit(forceIncrement = false) {
-      if (!currentUserEmail) return;
+      if (isDemoMode || !currentUserEmail) return;
       const flagKey = `${SESSION_VISIT_FLAG}_${currentUserEmail}`;
       if (!forceIncrement && sessionStorage.getItem(flagKey) === '1') return;
 
@@ -705,7 +723,7 @@
     }
 
     async function recordImmutableVerifiedTransaction(rawKey, { fromName, fromEmail, toName, toEmail, amount, method, slipAmount }) {
-      if (!TRIP_ID) return;
+      if (isDemoMode || !TRIP_ID) return;
       try {
         ensureFirebase();
         const txId = `${TRIP_ID}__${makePaidDocId(rawKey)}`;
@@ -874,13 +892,13 @@
         recordVisitor();
       }
       renderAll();
-      if (!TRIP_ID) {
+      if (!TRIP_ID && !isDemoMode) {
         openRoomLobby();
       }
     }
 
     async function recordVisitor() {
-      if (!currentUserEmail || !visitorsCol) return;
+      if (isDemoMode || !currentUserEmail || !visitorsCol) return;
       try {
         const docId = currentUserEmail.replace(/[^a-zA-Z0-9_-]/g, '_');
         await visitorsCol.doc(docId).set({
@@ -1365,6 +1383,10 @@
     }
 
     function copyInviteLink() {
+      if (isDemoMode) {
+        showToast('โหมดตัวอย่างไม่มีลิงก์ชวนเพื่อนจริง กด "กลับสู่ระบบจริง" เพื่อใช้งาน');
+        return;
+      }
       if (!TRIP_ID) {
         openRoomLobby();
         return;
@@ -1373,6 +1395,10 @@
     }
 
     async function sendDebtReminderEmail(toEmail, fromName, toName, amount, bank, account, roomName, itemsText) {
+      if (isDemoMode) {
+        showToast('🧪 โหมดตัวอย่าง: จำลองการส่งอีเมลทวงหนี้ (ไม่ส่งเมลจริง)');
+        return;
+      }
       if (!toEmail) {
         alert(`ยังไม่มีอีเมลของ "${fromName}"\nกรุณาเพิ่มอีเมลให้สมาชิกในแท็บ "1. สมาชิก" ก่อนนะครับ`);
         return;
@@ -1407,12 +1433,12 @@
     }
 
     function saveLocal() {
-      if (!TRIP_ID) return;
+      if (isDemoMode || !TRIP_ID) return;
       try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     function loadLocal() {
-      if (!TRIP_ID) return;
+      if (isDemoMode || !TRIP_ID) return;
       try {
         const raw = localStorage.getItem(LOCAL_KEY);
         if (raw) {
@@ -1480,6 +1506,7 @@
         }
 
         membersCol.orderBy('createdAt', 'asc').onSnapshot({ includeMetadataChanges: true }, (snap) => {
+          if (isDemoMode) return;
           state.members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           saveLocal();
           if (snap.metadata.fromCache) {
@@ -1496,6 +1523,7 @@
         }, handleSnapshotError);
 
         expensesCol.orderBy('createdAt', 'asc').onSnapshot({ includeMetadataChanges: true }, (snap) => {
+          if (isDemoMode) return;
           state.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           saveLocal();
           if (!snap.metadata.fromCache) {
@@ -1508,6 +1536,7 @@
         }, handleSnapshotError);
 
         paidCol.onSnapshot({ includeMetadataChanges: true }, (snap) => {
+          if (isDemoMode) return;
           const map = {};
           snap.docs.forEach(d => {
             const data = d.data() || {};
@@ -1530,6 +1559,10 @@
     }
 
     async function forceSyncNow() {
+      if (isDemoMode) {
+        showToast('กำลังอยู่ในโหมดตัวอย่าง กด "กลับสู่ระบบจริง" เพื่อซิงก์ข้อมูลจริง');
+        return;
+      }
       if (!TRIP_ID) {
         openRoomLobby();
         return;
@@ -1564,6 +1597,7 @@
     }
 
     function handleSnapshotError(err) {
+      if (isDemoMode) return;
       console.error('Firestore error:', err);
       setSyncBadge('error', '🔴 ซิงก์ผิดพลาด');
       const code = err?.code || 'unknown';
@@ -1640,7 +1674,7 @@
     // ===== MEMBERS =====
     async function addMember(e) {
       e.preventDefault();
-      if (!TRIP_ID) { openRoomLobby(); return; }
+      if (!isDemoMode && !TRIP_ID) { openRoomLobby(); return; }
       const nameInput = document.getElementById('member-name');
       const emailInput = document.getElementById('member-email');
       const bankInput = document.getElementById('member-bank');
@@ -1692,7 +1726,7 @@
       accountInput.value = '';
       qrInput.value = '';
 
-      if (useRealtime && membersCol) {
+      if (!isDemoMode && useRealtime && membersCol) {
         setSyncBadge('syncing', '🔵 กำลังบันทึก...');
         try {
           await membersCol.doc(id).set(docData);
@@ -1706,7 +1740,7 @@
         state.members.push({ id, ...docData });
         saveLocal();
         renderAll();
-        showToast(`เพิ่ม "${name}" แล้ว (ในเครื่อง)`);
+        showToast(isDemoMode ? `🧪 เพิ่ม "${name}" ในโหมดตัวอย่างแล้ว` : `เพิ่ม "${name}" แล้ว (ในเครื่อง)`);
       }
     }
 
@@ -1730,7 +1764,7 @@
         account: newAccount.trim()
       };
 
-      if (useRealtime && membersCol) {
+      if (!isDemoMode && useRealtime && membersCol) {
         try {
           await membersCol.doc(memberId).update(patch);
           showToast(`อัปเดตข้อมูลของ "${m.name}" แล้ว`);
@@ -1753,7 +1787,7 @@
       if (!input.files || !input.files[0]) return;
       try {
         const qr = await compressImage(input.files[0], 320, 0.55);
-        if (useRealtime && membersCol) {
+        if (!isDemoMode && useRealtime && membersCol) {
           await membersCol.doc(memberId).update({ qr });
           showToast('อัปเดต QR ขึ้นระบบแล้ว');
         } else {
@@ -1775,7 +1809,7 @@
         return;
       }
       if (!confirm(`ต้องการลบ "${m.name}" ใช่ไหม?`)) return;
-      if (useRealtime && membersCol) {
+      if (!isDemoMode && useRealtime && membersCol) {
         try {
           await membersCol.doc(id).delete();
           showToast(`ลบ "${m.name}" แล้ว`);
@@ -1874,7 +1908,7 @@
     }
 
     async function notifyNewExpenseEmails(expDoc) {
-      if (!EMAIL_GAS_WEBAPP_URL) return 0;
+      if (isDemoMode || !EMAIL_GAS_WEBAPP_URL) return 0;
       const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
       const validIds = new Set(state.members.map(m => m.id));
       const shares = getExpenseShares(expDoc, validIds);
@@ -1919,7 +1953,7 @@
 
     async function addExpense(e) {
       e.preventDefault();
-      if (!TRIP_ID) { openRoomLobby(); return; }
+      if (!isDemoMode && !TRIP_ID) { openRoomLobby(); return; }
       if (state.members.length === 0) {
         alert('กรุณาเพิ่มสมาชิกก่อนในแท็บที่ 1');
         switchTab('members');
@@ -1969,7 +2003,7 @@
       document.getElementById('exp-amount').value = '';
       clearCustomSplitInputs();
 
-      if (useRealtime && expensesCol) {
+      if (!isDemoMode && useRealtime && expensesCol) {
         setSyncBadge('syncing', '🔵 กำลังบันทึก...');
         try {
           await expensesCol.doc(id).set(docData);
@@ -1988,7 +2022,7 @@
         state.expenses.push({ id, ...docData });
         saveLocal();
         renderAll();
-        showToast(`บันทึก "${title}" แล้ว (ในเครื่อง)`);
+        showToast(isDemoMode ? `🧪 เพิ่มรายจ่าย "${title}" ในโหมดตัวอย่างแล้ว` : `บันทึก "${title}" แล้ว (ในเครื่อง)`);
       }
     }
 
@@ -1999,7 +2033,7 @@
         showToast('คุณลบได้เฉพาะรายการที่คุณเป็นคนบันทึกเองเท่านั้น');
         return;
       }
-      if (useRealtime && expensesCol) {
+      if (!isDemoMode && useRealtime && expensesCol) {
         try {
           await expensesCol.doc(id).delete();
           showToast('ลบรายการแล้ว');
@@ -2023,7 +2057,6 @@
       return key.replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
-    // 1. อ่าน Mini-QR บนสลิปด้วย jsQR (ฟรี 100%)
     function readQrFromDataUrl(dataUrl) {
       return new Promise((resolve) => {
         if (typeof jsQR === 'undefined') return resolve(null);
@@ -2043,7 +2076,6 @@
       });
     }
 
-    // 2. แปลงรูปสลิปเป็นขาว-ดำ (ลบลายน้ำ/เพิ่มความคมชัดให้ตัวเลข)
     function preprocessSlipForOCR(dataUrl) {
       return new Promise((resolve) => {
         const img = new Image();
@@ -2070,7 +2102,6 @@
       });
     }
 
-    // 3. สแกนตัวเลขยอดเงินจากรูปสลิปด้วย Tesseract.js (ฉบับปรับจูนอ่านแม่นขึ้น)
     async function extractAmountFromSlipOCR(dataUrl, expectedAmount) {
       if (typeof Tesseract === 'undefined') return null;
       try {
@@ -2160,7 +2191,7 @@
         note
       };
 
-      if (useRealtime && paidCol) {
+      if (!isDemoMode && useRealtime && paidCol) {
         setSyncBadge('syncing', '🔵 ตรวจสลิป...');
         await paidCol.doc(docId).set(record);
         setSyncBadge('live', '🟢 ออนไลน์ (ซิงก์จริง)');
@@ -2183,7 +2214,6 @@
       return { status, diff, note };
     }
 
-    // 4. อัปโหลดและตรวจสอบสลิปอัตโนมัติ (ฟรี 100% ไม่ถามผู้ใช้)
     async function uploadSlip(rawKey, input, expectedAmount, fromId, toId) {
       if (!input.files || !input.files[0]) return;
       const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
@@ -2195,10 +2225,9 @@
         const highResForScan = await compressImage(input.files[0], 1000, 0.85);
         const slipBase64 = await compressImage(input.files[0], 500, 0.6);
 
-        // เช็ค QR กันสลิปซ้ำ
         const qrPayload = await readQrFromDataUrl(highResForScan);
         let qrHash = '';
-        if (qrPayload) {
+        if (qrPayload && !isDemoMode) {
           qrHash = qrPayload.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
           try {
             ensureFirebase();
@@ -2214,13 +2243,12 @@
           }
         }
 
-        // อ่านยอดเงินด้วย OCR (ฟรี ไม่ถามผู้ใช้)
         const detectedAmount = await extractAmountFromSlipOCR(highResForScan, expectedAmount);
 
         if (detectedAmount !== null && detectedAmount >= 0) {
           const result = await evaluateSlipAmountAuto(rawKey, expectedAmount, detectedAmount, slipBase64, debtor, receiver);
 
-          if (qrHash && result.status === 'verified') {
+          if (qrHash && result.status === 'verified' && !isDemoMode) {
             try {
               ensureFirebase();
               await db.collection('system_used_slips').doc(qrHash).set({
@@ -2235,9 +2263,9 @@
           if (result.status === 'verified' && Math.abs(result.diff) <= 0.01) {
             showToast(`✅ ยอดเงินตรง (${fmt(detectedAmount)} ฿) อนุมัติอัตโนมัติเรียบร้อย`);
           } else if (result.status === 'verified' && result.diff > 0.01) {
-            showToast(`✅ อนุมัติแล้ว (โอนเกิน ${fmt(result.diff)} ฿ — แจ้งเมลผู้โอนแล้ว)`);
+            showToast(`✅ อนุมัติแล้ว (โอนเกิน ${fmt(result.diff)} ฿${isDemoMode ? '' : ' — แจ้งเมลผู้โอนแล้ว'})`);
           } else {
-            showToast(`❌ ยอดไม่ถึง (${fmt(detectedAmount)} ฿ ขาด ${fmt(Math.abs(result.diff))} ฿ — ไม่อนุมัติ & แจ้งเมลแล้ว)`);
+            showToast(`❌ ยอดไม่ถึง (${fmt(detectedAmount)} ฿ ขาด ${fmt(Math.abs(result.diff))} ฿ — ไม่อนุมัติ${isDemoMode ? '' : ' & แจ้งเมลแล้ว'})`);
           }
         } else {
           const docId = makePaidDocId(rawKey);
@@ -2249,7 +2277,7 @@
             updatedAt: Date.now(),
             note: qrPayload ? 'พบ QR แล้ว แต่ OCR อ่านยอดเงินไม่ชัด รอผู้รับตรวจสอบ' : 'OCR อ่านยอดเงินไม่ชัด รอผู้รับตรวจสอบ'
           };
-          if (useRealtime && paidCol) {
+          if (!isDemoMode && useRealtime && paidCol) {
             setSyncBadge('syncing', '🔵 ส่งสลิป...');
             await paidCol.doc(docId).set(record);
             setSyncBadge('live', '🟢 ออนไลน์ (ซิงก์จริง)');
@@ -2288,7 +2316,7 @@
       };
 
       closeSlipModal();
-      if (useRealtime && paidCol) {
+      if (!isDemoMode && useRealtime && paidCol) {
         setSyncBadge('syncing', '🔵 อัปเดต...');
         try {
           await paidCol.doc(docId).set(next);
@@ -2319,13 +2347,13 @@
     }
 
     async function resetPaymentRecord(rawKey) {
-      if (!IS_ADMIN) {
+      if (!isDemoMode && !IS_ADMIN) {
         showToast('เฉพาะหลังบ้าน (?me-11) เท่านั้นที่ล้างสลิปได้');
         return;
       }
       const docId = makePaidDocId(rawKey);
       closeSlipModal();
-      if (useRealtime && paidCol) {
+      if (!isDemoMode && useRealtime && paidCol) {
         try {
           await paidCol.doc(docId).delete();
         } catch (err) { handleSnapshotError(err); return; }
@@ -2371,10 +2399,10 @@
             class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold py-2.5 rounded-xl transition">
             ❌ สลิปไม่ถูกต้อง
           </button>
-          ${IS_ADMIN ? `
+          ${(IS_ADMIN || isDemoMode) ? `
             <button onclick="if(confirm('ต้องการลบสลิปและรีเซ็ตสถานะคู่นี้ใช่ไหม?')) resetPaymentRecord('${rawKey}')"
               class="col-span-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium py-2 rounded-xl transition">
-              ล้างสลิป / รีเซ็ตสถานะ (Admin)
+              ล้างสลิป / รีเซ็ตสถานะ
             </button>
           ` : ''}
         `;
@@ -2834,40 +2862,72 @@
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
-    async function loadDemoData() {
-      if (!TRIP_ID) { openRoomLobby(); return; }
-      if ((state.members.length || state.expenses.length) && !confirm('โหลดข้อมูลตัวอย่างจะเพิ่มลงในห้องนี้ ดำเนินการต่อไหม?')) return;
-      const now = Date.now();
-      const demoMembers = [
-        { id: 'd1', name: 'บีม', email: 'beam@example.com', ownerEmail: currentUserEmail || 'beam@example.com', bank: 'กสิกรไทย (KBank)', account: '123-4-56789-0', qr: makeSampleQR('BEAM', '#0284c7'), createdAt: now },
-        { id: 'd2', name: 'ต้น', email: 'ton@example.com', ownerEmail: currentUserEmail || 'ton@example.com', bank: 'พร้อมเพย์', account: '081-234-5678', qr: makeSampleQR('TON', '#059669'), createdAt: now + 1 },
-        { id: 'd3', name: 'แพรว', email: 'praew@example.com', ownerEmail: currentUserEmail || 'praew@example.com', bank: 'ไทยพาณิชย์ (SCB)', account: '405-6-78901-2', qr: makeSampleQR('PRAEW', '#7c3aed'), createdAt: now + 2 },
-        { id: 'd4', name: 'เจมส์', email: 'james@example.com', ownerEmail: currentUserEmail || 'james@example.com', bank: 'กรุงไทย (KTB)', account: '987-6-54321-0', qr: makeSampleQR('JAMES', '#ea580c'), createdAt: now + 3 }
-      ];
-      const demoExpenses = [
-        { id: 'e1', title: 'ค่าที่พัก 1 คืน', amount: 2400, payerId: 'd1', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: {}, createdByEmail: currentUserEmail || '', createdAt: now },
-        { id: 'e2', title: 'ค่าหมูกระทะ (เจมส์ไม่กินเบียร์)', amount: 1200, payerId: 'd2', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: { d4: 150 }, createdByEmail: currentUserEmail || '', createdAt: now + 1 },
-        { id: 'e3', title: 'ค่าน้ำมันรถ', amount: 600, payerId: 'd3', splitIds: ['d1', 'd3', 'd4'], customAmounts: {}, createdByEmail: currentUserEmail || '', createdAt: now + 2 }
-      ];
+    function loadDemoData() {
+      if (isDemoMode) {
+        showToast('กำลังอยู่ในโหมดตัวอย่างแล้ว');
+        switchTab('summary');
+        return;
+      }
 
-      if (useRealtime && membersCol) {
-        try {
-          const batch = db.batch();
-          demoMembers.forEach(m => { const { id, ...data } = m; batch.set(membersCol.doc(id), data); });
-          demoExpenses.forEach(e => { const { id, ...data } = e; batch.set(expensesCol.doc(id), data); });
-          await batch.commit();
-          showToast('โหลดข้อมูลตัวอย่างขึ้นระบบแล้ว');
-        } catch (err) { handleSnapshotError(err); }
+      realStateBackup = JSON.parse(JSON.stringify(state));
+      realRoomNameBackup = currentRoomName;
+      isDemoMode = true;
+
+      const now = Date.now();
+      currentRoomName = 'ห้องตัวอย่าง (จำลอง)';
+      document.getElementById('trip-room-label').textContent = currentRoomName;
+      document.getElementById('demo-mode-banner').classList.remove('hidden');
+      setSyncBadge('syncing', '🧪 โหมดตัวอย่าง (ไม่บันทึกลงระบบ)');
+
+      state = {
+        members: [
+          { id: 'd1', name: 'บีม', email: 'beam@example.com', ownerEmail: currentUserEmail || 'beam@example.com', bank: 'กสิกรไทย (KBank)', account: '123-4-56789-0', qr: makeSampleQR('BEAM', '#0284c7'), createdAt: now },
+          { id: 'd2', name: 'ต้น', email: 'ton@example.com', ownerEmail: currentUserEmail || 'ton@example.com', bank: 'พร้อมเพย์', account: '081-234-5678', qr: makeSampleQR('TON', '#059669'), createdAt: now + 1 },
+          { id: 'd3', name: 'แพรว', email: 'praew@example.com', ownerEmail: currentUserEmail || 'praew@example.com', bank: 'ไทยพาณิชย์ (SCB)', account: '405-6-78901-2', qr: makeSampleQR('PRAEW', '#7c3aed'), createdAt: now + 2 },
+          { id: 'd4', name: 'เจมส์', email: 'james@example.com', ownerEmail: currentUserEmail || 'james@example.com', bank: 'กรุงไทย (KTB)', account: '987-6-54321-0', qr: makeSampleQR('JAMES', '#ea580c'), createdAt: now + 3 }
+        ],
+        expenses: [
+          { id: 'e1', title: 'ค่าที่พัก 1 คืน', amount: 2400, payerId: 'd1', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: {}, createdByEmail: currentUserEmail || '', createdAt: now },
+          { id: 'e2', title: 'ค่าหมูกระทะ (เจมส์ไม่กินเบียร์)', amount: 1200, payerId: 'd2', splitIds: ['d1', 'd2', 'd3', 'd4'], customAmounts: { d4: 150 }, createdByEmail: currentUserEmail || '', createdAt: now + 1 },
+          { id: 'e3', title: 'ค่าน้ำมันรถ', amount: 600, payerId: 'd3', splitIds: ['d1', 'd3', 'd4'], customAmounts: {}, createdByEmail: currentUserEmail || '', createdAt: now + 2 }
+        ],
+        paidRecords: {}
+      };
+
+      renderAll();
+      switchTab('summary');
+      showToast('🧪 เข้าสู่โหมดตัวอย่างแล้ว (แยกจากข้อมูลจริง 100%)');
+    }
+
+    function exitDemoMode() {
+      if (!isDemoMode) return;
+      isDemoMode = false;
+      document.getElementById('demo-mode-banner').classList.add('hidden');
+
+      if (realStateBackup) {
+        state = realStateBackup;
+        realStateBackup = null;
+      }
+      currentRoomName = realRoomNameBackup || TRIP_ID;
+      document.getElementById('trip-room-label').textContent = TRIP_ID ? currentRoomName : 'ยังไม่ได้เลือกห้อง';
+
+      if (TRIP_ID && useRealtime) {
+        setSyncBadge('live', '🟢 ออนไลน์ (ซิงก์จริง)');
+        forceSyncNow();
       } else {
-        state.members = demoMembers;
-        state.expenses = demoExpenses;
-        saveLocal();
+        setSyncBadge('syncing', '🏠 กรุณาเลือกห้อง');
         renderAll();
       }
-      switchTab('summary');
+      showToast('↩️ กลับเข้าสู่ระบบจริงเรียบร้อยแล้ว');
     }
 
     async function clearAllData() {
+      if (isDemoMode) {
+        state = { members: [], expenses: [], paidRecords: {} };
+        renderAll();
+        showToast('🧪 ล้างข้อมูลจำลองในโหมดตัวอย่างแล้ว');
+        return;
+      }
       if (!IS_ADMIN) {
         showToast('เฉพาะหลังบ้าน (?me-11) เท่านั้นที่ล้างข้อมูลได้');
         return;
