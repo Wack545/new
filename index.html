@@ -26,7 +26,7 @@
       <div class="text-center space-y-1">
         <div class="text-4xl">📧</div>
         <h2 class="text-xl font-bold text-slate-800">เข้าสู่ระบบหารเงิน</h2>
-        <p class="text-xs text-slate-500">กรอกอีเมลเพื่อยืนยันตัวตน </p>
+        <p class="text-xs text-slate-500">กรอกอีเมลเพื่อยืนยันตัวตน (ใช้สำหรับแก้ไขข้อมูลของตัวเองและรับแจ้งเตือนทวงหนี้ทางเมล)</p>
       </div>
       <form onsubmit="submitEmailLogin(event)" class="space-y-3">
         <div>
@@ -69,7 +69,7 @@
         <p id="lobby-join-error" class="text-[11px] text-rose-600 font-medium hidden"></p>
       </form>
 
-      <!-- Existing Rooms List -->
+      <!-- Existing Rooms List (display name only; delete button ONLY in admin mode ?me-11) -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-700">📋 ห้องที่มีอยู่แล้ว</span>
@@ -88,7 +88,7 @@
         <div class="flex-1 h-px bg-slate-200"></div>
       </div>
 
-      <!-- Create new room -->
+      <!-- Create new room (Thai name + code) -->
       <form onsubmit="submitRoomLobby(event, 'create')" class="space-y-2.5 bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
         <div class="flex items-center justify-between">
           <label class="text-xs font-semibold text-amber-900">➕ สร้างห้องใหม่</label>
@@ -134,17 +134,10 @@
             </span>
           </div>
           <p id="welcome-banner" class="text-xs text-sky-100 font-medium mt-0.5">Real-time Cloud Sync</p>
-          <details class="mt-1.5 bg-sky-700/50 border border-sky-400/40 rounded-xl px-3 py-1.5 text-[11px] text-sky-50 max-w-xl group">
-            <summary class="cursor-pointer select-none font-semibold text-amber-200 list-none flex items-center gap-1.5">
-              <span>ℹ️</span>
-              <span>คำชี้แจงการทดลองใช้งาน (Beta)</span>
-              <span class="text-[10px] text-sky-200 font-normal ml-auto group-open:hidden">แตะเพื่ออ่าน ▾</span>
-              <span class="text-[10px] text-sky-200 font-normal ml-auto hidden group-open:inline">พับเก็บ ▴</span>
-            </summary>
-            <p class="mt-1.5 pt-1.5 border-t border-sky-400/30 leading-relaxed text-sky-50">
-              แอปพลิเคชันนี้อยู่ระหว่างการทดลองใช้งาน (Beta Testing) เพื่อทดสอบระบบและรวบรวมความคิดเห็นจากผู้ใช้ หากมีธุรกรรมหรือกิจกรรมที่เกี่ยวข้องกับการเงิน โปรดตรวจสอบรายละเอียดและความถูกต้องก่อนดำเนินการ ทั้งนี้ ผู้พัฒนาจะไม่รับรองหรือสนับสนุนธุรกรรมที่ผิดกฎหมาย และการใช้งานต้องเป็นไปตามกฎหมายที่เกี่ยวข้อง
-            </p>
-          </details>
+          <div class="mt-1.5 bg-sky-700/60 border border-sky-400/40 rounded-xl px-3 py-2 text-[11px] text-sky-50 leading-relaxed max-w-xl">
+            <strong class="font-semibold text-amber-200">คำชี้แจงการทดลองใช้งานแอปพลิเคชัน</strong><br />
+            แอปพลิเคชันนี้อยู่ระหว่างการทดลองใช้งาน (Beta Testing) เพื่อทดสอบระบบและรวบรวมความคิดเห็นจากผู้ใช้ หากมีธุรกรรมหรือกิจกรรมที่เกี่ยวข้องกับการเงิน โปรดตรวจสอบรายละเอียดและความถูกต้องก่อนดำเนินการ ทั้งนี้ ผู้พัฒนาจะไม่รับรองหรือสนับสนุนธุรกรรมที่ผิดกฎหมาย และการใช้งานต้องเป็นไปตามกฎหมายที่เกี่ยวข้อง
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button onclick="openEmailLogin(true)" id="user-email-pill" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg transition font-medium max-w-[160px] truncate" title="เปลี่ยนอีเมลผู้ใช้งาน">
@@ -228,7 +221,7 @@
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">อีเมลสมาชิก (สำหรับแจ้งเตือน & สิทธิ์แก้ไข)</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">อีเมลสมาชิก (สำหรับทวงหนี้ & สิทธิ์แก้ไข)</label>
               <input id="member-email" type="email" placeholder="เช่น beam@gmail.com"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 outline-none text-sm" />
             </div>
@@ -348,7 +341,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="font-semibold text-base text-slate-800">💸 โอนเคลียร์หนี้ & ตรวจสอบสลิป</h2>
-            <p class="text-xs text-slate-500">ระบบจะสแกน QR กันสลิปซ้ำและอ่านยอดเงินอัตโนมัติ • สิทธิ์ยืนยันด้วยมือ: เฉพาะผู้รับเงินในบิลหรือหลังบ้าน (?me-11)</p>
+            <p class="text-xs text-slate-500">สิทธิ์ยืนยันสลิป/รับเงินสด: เฉพาะผู้รับเงินในบิลนั้น หรือหลังบ้าน (?me-11) เท่านั้น</p>
           </div>
           <button onclick="copySummaryText()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-medium transition shadow-sm">
             📋 คัดลอกสรุปส่ง LINE
@@ -508,10 +501,6 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-xs px-4 py-2.5 rounded-full shadow-lg hidden z-50 text-center max-w-[90vw]"></div>
 
-  <!-- ฟรี 100%: อ่าน QR กันสลิปซ้ำ + OCR อ่านยอดเงินจากสลิป -->
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
   <!-- Firebase Compat SDK v10.13.2 -->
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
@@ -530,6 +519,9 @@
     // 👉 Web app URL จาก Google Apps Script ที่ Deploy ด้วยบัญชี r19610540@gmail.com
     const EMAIL_GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwc_L7UNTXDpogu-sa0XUViaLDpardUiYjMhArtc62ThuJIv7OmQe-aGamkMxmu537CBA/exec";
     const SENDER_EMAIL = "r19610540@gmail.com";
+
+    // 👉 (ทางเลือก) ใส่ URL ของ API ตรวจสลิป OCR อัตโนมัติ (เช่น SlipOK / EasySlip proxy) หากมี
+    const SLIP_VERIFY_API_URL = "";
 
     const RECENT_ROOMS_KEY = 'trip_splitter_recent_rooms_v1';
     const USER_EMAIL_KEY = 'trip_splitter_user_email_v1';
@@ -582,6 +574,7 @@
       return String(ownerEmail).trim().toLowerCase() === currentUserEmail;
     }
 
+    // ===== สิทธิ์ยืนยันสลิป / ยืนยันรับเงินสด: เฉพาะผู้รับเงินในบิลนั้น หรือหลังบ้านเท่านั้น =====
     function canVerifyPayment(receiver) {
       if (IS_ADMIN) return true;
       if (!currentUserEmail || !receiver) return false;
@@ -590,6 +583,7 @@
       return currentUserEmail === recEmail || (recOwner && currentUserEmail === recOwner);
     }
 
+    // ===== EMAIL SENDER VIA GOOGLE APPS SCRIPT (FROM r19610540@gmail.com) =====
     async function dispatchAutoEmail(toEmail, subject, body, fallbackMailto = false) {
       const cleanTo = String(toEmail || '').trim().toLowerCase();
       if (!cleanTo) return false;
@@ -627,6 +621,7 @@
       return inviteUrl.toString();
     }
 
+    // ===== IMMUTABLE SYSTEM STATS (CANNOT BE DELETED FROM UI / ROOM DELETE) =====
     async function recordImmutableUserVisit(forceIncrement = false) {
       if (!currentUserEmail) return;
       const flagKey = `${SESSION_VISIT_FLAG}_${currentUserEmail}`;
@@ -652,6 +647,7 @@
       if (!TRIP_ID) return;
       try {
         ensureFirebase();
+        // ใช้ ID คงที่ต่อบิล+ห้อง เพื่อไม่ให้บันทึกยอดซ้ำหากกดอนุมัติซ้ำ
         const txId = `${TRIP_ID}__${makePaidDocId(rawKey)}`;
         const txRef = db.collection('system_transactions').doc(txId);
         const existing = await txRef.get();
@@ -753,6 +749,7 @@
       }
     }
 
+    // ===== EMAIL LOGIN =====
     function updateUserUI() {
       const pill = document.getElementById('user-email-pill');
       if (currentUserEmail) {
@@ -802,6 +799,7 @@
       closeEmailLogin();
       showToast(`ยินดีต้อนรับ ${name || email}`);
 
+      // นับรอบการเข้าใช้งานถาวรเมื่อผู้ใช้ล็อกอินเข้ามา
       recordImmutableUserVisit(true);
 
       if (TRIP_ID && visitorsCol) {
@@ -828,6 +826,7 @@
       }
     }
 
+    // ===== ROOM LOBBY HELPERS =====
     function getRecentRooms() {
       try {
         const raw = localStorage.getItem(RECENT_ROOMS_KEY);
@@ -911,6 +910,7 @@
       }
     }
 
+    // ===== ADMIN: ALL ROOMS + EMAILS WITH NAMES =====
     async function loadAllRoomEmails() {
       const el = document.getElementById('admin-all-emails-list');
       if (!el) return;
@@ -1935,87 +1935,9 @@
       updateSplitPreview();
     }
 
-    // ===== SLIP UPLOAD, FREE AUTO-CHECK (jsQR + Tesseract.js OCR ปรับขาว-ดำ) =====
+    // ===== SLIP UPLOAD, AUTO-CHECK & VERIFICATION =====
     function makePaidDocId(key) {
       return key.replace(/[^a-zA-Z0-9_-]/g, '_');
-    }
-
-    // 1. อ่าน Mini-QR บนสลิปด้วย jsQR (ฟรี 100%)
-    function readQrFromDataUrl(dataUrl) {
-      return new Promise((resolve) => {
-        if (typeof jsQR === 'undefined') return resolve(null);
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = img.width;
-          canvas.height = img.height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
-          resolve(code ? code.data : null);
-        };
-        img.onerror = () => resolve(null);
-        img.src = dataUrl;
-      });
-    }
-
-    // 2. แปลงรูปสลิปเป็นขาว-ดำ (ลบลายน้ำ/เพิ่มความคมชัดให้ตัวเลข)
-    function preprocessSlipForOCR(dataUrl) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const scale = img.width < 800 ? 1.5 : 1;
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const d = imageData.data;
-          for (let i = 0; i < d.length; i += 4) {
-            const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            const bw = gray > 175 ? 255 : (gray < 100 ? 0 : gray);
-            d[i] = d[i + 1] = d[i + 2] = bw;
-          }
-          ctx.putImageData(imageData, 0, 0);
-          resolve(canvas.toDataURL('image/png'));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
-    }
-
-    // 3. สแกนตัวเลขยอดเงินจากรูปสลิปด้วย Tesseract.js (ฉบับปรับจูนอ่านแม่นขึ้น)
-    async function extractAmountFromSlipOCR(dataUrl, expectedAmount) {
-      if (typeof Tesseract === 'undefined') return null;
-      try {
-        const cleanedImage = await preprocessSlipForOCR(dataUrl);
-        const result = await Tesseract.recognize(cleanedImage, 'eng', {
-          tessedit_char_whitelist: '0123456789., ',
-          logger: () => {}
-        });
-
-        const rawText = (result?.data?.text || '')
-          .replace(/,/g, '')
-          .replace(/\s*\.\s*/g, '.');
-
-        const matches = rawText.match(/\d+\.\d{2}/g);
-        if (!matches || matches.length === 0) return null;
-
-        const nums = matches.map(Number).filter(n => n > 0 && n < 10000000);
-        if (nums.length === 0) return null;
-
-        const exact = nums.find(n => Math.abs(n - expectedAmount) <= 0.01);
-        if (exact !== undefined) return exact;
-
-        nums.sort((a, b) => Math.abs(a - expectedAmount) - Math.abs(b - expectedAmount));
-        return nums[0];
-      } catch (err) {
-        console.warn('OCR failed:', err);
-        return null;
-      }
     }
 
     async function evaluateSlipAmountAuto(rawKey, expectedAmount, actualAmount, slipBase64, debtor, receiver) {
@@ -2100,61 +2022,53 @@
       return { status, diff, note };
     }
 
-    // 4. อัปโหลดและตรวจสอบสลิปอัตโนมัติ (ฟรี 100% ไม่ถามผู้ใช้)
     async function uploadSlip(rawKey, input, expectedAmount, fromId, toId) {
       if (!input.files || !input.files[0]) return;
       const memberMap = Object.fromEntries(state.members.map(m => [m.id, m]));
       const debtor = memberMap[fromId];
       const receiver = memberMap[toId];
 
-      showToast('กำลังสแกน QR และอ่านยอดเงินจากสลิปอัตโนมัติ...');
+      showToast('กำลังย่อขนาดและอัปโหลดสลิป...');
       try {
-        const highResForScan = await compressImage(input.files[0], 1000, 0.85);
         const slipBase64 = await compressImage(input.files[0], 500, 0.6);
+        let detectedAmount = null;
 
-        // เช็ค QR กันสลิปซ้ำ
-        const qrPayload = await readQrFromDataUrl(highResForScan);
-        let qrHash = '';
-        if (qrPayload) {
-          qrHash = qrPayload.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+        // หากมีการเชื่อมต่อ API ตรวจสลิป OCR ภายนอก
+        if (SLIP_VERIFY_API_URL) {
           try {
-            ensureFirebase();
-            const dupRef = db.collection('system_used_slips').doc(qrHash);
-            const dupSnap = await dupRef.get();
-            if (dupSnap.exists && dupSnap.data().paidKey !== makePaidDocId(rawKey)) {
-              showToast('❌ สลิปนี้เคยถูกใช้ไปแล้วในระบบ (ตรวจพบ QR ซ้ำ)');
-              input.value = '';
-              return;
+            const res = await fetch(SLIP_VERIFY_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ image: slipBase64, expectedAmount })
+            });
+            const data = await res.json();
+            if (data && !isNaN(Number(data.amount))) {
+              detectedAmount = Number(data.amount);
             }
-          } catch (e) {
-            console.warn('Duplicate slip check skipped:', e);
+          } catch (apiErr) {
+            console.warn('SLIP_VERIFY_API_URL failed:', apiErr);
           }
         }
 
-        // อ่านยอดเงินด้วย OCR (ฟรี ไม่ถามผู้ใช้)
-        const detectedAmount = await extractAmountFromSlipOCR(highResForScan, expectedAmount);
+        // หากไม่มี API หรืออ่านไม่สำเร็จ ให้กรอกยอดจากสลิปเพื่อตรวจอัตโนมัติ (หรือเว้นว่างเพื่อรอผู้รับตรวจเอง)
+        if (detectedAmount === null) {
+          const entered = prompt(
+            `กรอกยอดเงินที่ปรากฏในสลิป (บาท) เพื่อตรวจสลิปอัตโนมัติ\nยอดที่ต้องโอน: ${fmt(expectedAmount)} บาท\n(กด ยกเลิก หรือเว้นว่างไว้หากต้องการให้ผู้รับตรวจสลิปเอง)`,
+            String(expectedAmount)
+          );
+          if (entered !== null && entered.trim() !== '' && !isNaN(Number(entered))) {
+            detectedAmount = Number(entered.trim());
+          }
+        }
 
         if (detectedAmount !== null && detectedAmount >= 0) {
           const result = await evaluateSlipAmountAuto(rawKey, expectedAmount, detectedAmount, slipBase64, debtor, receiver);
-
-          if (qrHash && result.status === 'verified') {
-            try {
-              ensureFirebase();
-              await db.collection('system_used_slips').doc(qrHash).set({
-                roomId: TRIP_ID,
-                paidKey: makePaidDocId(rawKey),
-                amount: detectedAmount,
-                usedAt: Date.now()
-              });
-            } catch (e) {}
-          }
-
           if (result.status === 'verified' && Math.abs(result.diff) <= 0.01) {
-            showToast(`✅ ยอดเงินตรง (${fmt(detectedAmount)} ฿) อนุมัติอัตโนมัติเรียบร้อย`);
+            showToast('✅ ยอดเงินตรง! อนุมัติสลิปอัตโนมัติเรียบร้อย');
           } else if (result.status === 'verified' && result.diff > 0.01) {
-            showToast(`✅ อนุมัติแล้ว (โอนเกิน ${fmt(result.diff)} ฿ — แจ้งเมลผู้โอนแล้ว)`);
+            showToast(`✅ อนุมัติแล้ว (โอนเกิน ${fmt(result.diff)} ฿ — แจ้งเตือนทางเมลผู้โอนแล้ว)`);
           } else {
-            showToast(`❌ ยอดไม่ถึง (${fmt(detectedAmount)} ฿ ขาด ${fmt(Math.abs(result.diff))} ฿ — ไม่อนุมัติ & แจ้งเมลแล้ว)`);
+            showToast(`❌ ยอดไม่ถึง! ขาดอีก ${fmt(Math.abs(result.diff))} ฿ (ไม่อนุมัติ & แจ้งเตือนทางเมลแล้ว)`);
           }
         } else {
           const docId = makePaidDocId(rawKey);
@@ -2164,7 +2078,7 @@
             expectedAmount,
             uploadedByEmail: currentUserEmail || '',
             updatedAt: Date.now(),
-            note: qrPayload ? 'พบ QR แล้ว แต่ OCR อ่านยอดเงินไม่ชัด รอผู้รับตรวจสอบ' : 'OCR อ่านยอดเงินไม่ชัด รอผู้รับตรวจสอบ'
+            note: ''
           };
           if (useRealtime && paidCol) {
             setSyncBadge('syncing', '🔵 ส่งสลิป...');
@@ -2174,7 +2088,7 @@
           state.paidRecords[docId] = record;
           saveLocal();
           renderSummary();
-          showToast('แนบสลิปแล้ว (อ่านยอดไม่ชัด ส่งให้ผู้รับ/หลังบ้านตรวจสอบ)');
+          showToast('แนบสลิปแล้ว! รอผู้รับเงินหรือหลังบ้านตรวจสอบ');
         }
       } catch (err) {
         handleSnapshotError(err);
@@ -2271,7 +2185,7 @@
       document.getElementById('slip-modal-info').innerHTML = `
         <div><strong>${escapeHTML(fromName)}</strong> ➔ <strong>${escapeHTML(toName)}</strong> • ยอด <strong>${fmt(amount)} บาท</strong></div>
         <div>สถานะ: ${statusLabel}</div>
-        ${rec.slipAmount !== undefined ? `<div class="text-[11px] text-slate-600">ยอดที่อ่านได้จากสลิป: <strong>${fmt(rec.slipAmount)} บาท</strong></div>` : ''}
+        ${rec.slipAmount !== undefined ? `<div class="text-[11px] text-slate-600">ยอดที่ระบุในสลิป: <strong>${fmt(rec.slipAmount)} บาท</strong></div>` : ''}
         <div class="text-[11px] text-slate-400">อัปโหลดเมื่อ: ${fmtTime(rec.updatedAt)}</div>
         ${rec.note ? `<div class="text-rose-600">หมายเหตุ: ${escapeHTML(rec.note)}</div>` : ''}
       `;
